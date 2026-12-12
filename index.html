@@ -10,10 +10,10 @@
   header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.06)}
   .logo{font-weight:900;font-size:21px;color:#0f2040;white-space:nowrap}
   .logo span{color:#2563eb}
-  nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
   nav a{font-size:14px;font-weight:600;color:#222;text-decoration:none;cursor:pointer}
   nav a.active{color:#2563eb}
-  .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;width:260px}
+  .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;width:250px}
   .search-top input{border:none;outline:none;background:transparent;width:100%;font-size:13px;margin-left:8px}
   .btn-login{border:1px solid #222;border-radius:8px;padding:8px 16px;background:#fff;font-weight:700;cursor:pointer}
   .hero{margin:22px 28px 0;border-radius:22px;padding:32px 18px 30px;text-align:center;background:linear-gradient(115deg,#1e3a8a 0%,#2563eb 28%,#06b6d4 55%,#10b981 78%,#22c55e 100%);color:#fff}
@@ -21,9 +21,12 @@
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
   .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
   .hero-box label{font-size:10px;font-weight:700;color:#666}
-  .hero-box input,.hero-box select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:4px;font-size:13px}
-  /* 1 BARIS: 7 kolom */
-  .one-row{display:grid;grid-template-columns:1.1fr 1.3fr 1.2fr 0.6fr 1fr 1.6fr 0.6fr;gap:10px}
+  /* BINGKAI BIRU-HIJAU TIPIS */
+  .hero-box input,.hero-box select{width:100%;padding:9px;border:1.5px solid transparent;border-radius:8px;margin-top:4px;font-size:13px;outline:none;
+    background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box;}
+  .hero-box input:focus,.hero-box select:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
+  /* 1 BARIS: QTY PALING AKHIR SETELAH UOM */
+  .one-row{display:grid;grid-template-columns:1.1fr 1.3fr 1.2fr 1fr 1.6fr 0.6fr 0.7fr;gap:10px}
   .wrap{padding:22px 28px 40px}
   .wrap h2{font-size:22px;margin-bottom:14px}
   .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
@@ -37,19 +40,23 @@
   .b-mat{background:#dbeafe;color:#1e40af}.b-fg{background:#dcfce7;color:#166534}.b-chem{background:#fef9c3;color:#854d0e}.b-crit{background:#fee2e2;color:#991b1b}
   .bar{height:12px;background:#eee;border-radius:999px;overflow:hidden}
   .bar > div{height:100%;border-radius:999px}
+  .model-card{border:1.5px solid transparent;border-radius:14px;padding:16px;cursor:pointer;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
+  .model-card:hover{box-shadow:0 6px 18px rgba(37,99,235,.15)}
   @media(max-width:900px){.one-row{grid-template-columns:1fr 1fr} header{flex-wrap:wrap;gap:10px} .search-top{width:100%}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">WAREHOUSE <span>LOCATION</span></div>
+  <!-- URUTAN BARU: Progress dulu, History paling akhir, Model setelah Progress -->
   <nav>
     <a onclick="setCat(this,'Material')">Material</a>
     <a onclick="setCat(this,'Finished Goods')">Finished Goods</a>
     <a onclick="setCat(this,'Chemical')">Chemical</a>
     <a onclick="setCat(this,'Critical')">Critical</a>
-    <a onclick="setCat(this,'History')">History</a>
     <a onclick="setCat(this,'Progress')">Progress</a>
+    <a onclick="setCat(this,'Model')">Model</a>
+    <a onclick="setCat(this,'History')">History</a>
   </nav>
   <div class="search-top">🔍 <input id="topSearch" placeholder="Search a material" oninput="doSearch(this.value)"></div>
   <button class="btn-login">Log in</button>
@@ -57,17 +64,17 @@
 
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p>Input AREA → RACK → ITEM CODE → QTY → STOCK IN / OUT</p>
+  <p>Input AREA → RACK → ITEM CODE → UOM → QTY → STOCK IN / OUT</p>
   <div class="hero-box">
-    <!-- SATU BARIS, ITEM CODE LAMA SUDAH DIHAPUS -->
+    <!-- URUTAN BARU: AREA - RACK - KODE RAK - ITEM CODE - ITEM DESCRIPTION - UOM - QTY (PALING AKHIR) -->
     <div class="one-row">
-      <div><label>AREA</label><select id="inArea"><option>RAW MATERIAL</option><option>FINISHED GOODS</option><option>CHEMICAL</option><option>CRITICAL</option></select></div>
-      <div><label>RACK</label><select id="inRack"><option>Rack A - RAW MATERIAL</option><option>Rack B - RAW MATERIAL</option><option>Rack C - FINISHED GOODS</option></select></div>
-      <div><label>KODE RAK</label><select id="inKodeRak"><option>A0111 (TERISI 28977)</option><option>A0112 (KOSONG)</option><option>A0113 (KOSONG)</option></select></div>
-      <div><label>QTY</label><input id="inQty" type="number" value="6700"></div>
+      <div><label>AREA</label><select id="inArea"><option>FINISHED GOODS</option><option>RAW MATERIAL</option><option>CHEMICAL</option><option>CRITICAL</option></select></div>
+      <div><label>RACK</label><select id="inRack"><option>Rack C - FINISHED GOODS</option><option>Rack A - RAW MATERIAL</option><option>Rack B - RAW MATERIAL</option></select></div>
+      <div><label>KODE RAK</label><select id="inKodeRak"><option>A0112 (KOSONG)</option><option>A0111 (TERISI 28977)</option><option>A0113 (KOSONG)</option></select></div>
       <div><label>ITEM CODE</label><input id="inItemCode" value="PLA-00001" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" value="SD425027 Assembled PCB"></div>
       <div><label>UOM</label><input id="inUom" value="PCE"></div>
+      <div><label>QTY</label><input id="inQty" type="number" value="6690" style="font-weight:800"></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
       <button onclick="stockIn()" style="background:#111;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">+ STOCK IN</button>
@@ -85,8 +92,9 @@
     <button onclick="setCat(this,'Finished Goods')">Finished Goods</button>
     <button onclick="setCat(this,'Chemical')">Chemical</button>
     <button onclick="setCat(this,'Critical')">Critical</button>
-    <button onclick="setCat(this,'History')">History</button>
     <button onclick="setCat(this,'Progress')">Progress</button>
+    <button onclick="setCat(this,'Model')">Model</button>
+    <button onclick="setCat(this,'History')">History</button>
   </div>
 
   <!-- TABEL -->
@@ -95,38 +103,48 @@
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
 
-  <!-- PROGRESS - MUNCUL KALAU KLIK PROGRESS -->
+  <!-- PROGRESS -->
   <div class="card" id="progressCard" style="display:none">
-    <h3 style="margin-bottom:6px">Progress Material - Pemasukan vs Pengeluaran</h3>
-    <p style="font-size:13px;color:#666;margin-bottom:16px">Persentase dihitung dari total transaksi IN / OUT. Kalau Bapak klik STOCK IN / OUT di atas, angka ini ikut berubah.</p>
+    <h3>Progress Material - Pemasukan vs Pengeluaran</h3>
+    <p style="font-size:13px;color:#666;margin:6px 0 16px">Persentase dari total transaksi IN / OUT. Klik STOCK IN / OUT di atas, angka ini ikut berubah.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px">
-      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px"><div style="font-size:12px;color:#166534;font-weight:700">TOTAL PEMASUKAN (IN)</div><div id="totalIn" style="font-size:28px;font-weight:800">0 PCE</div><div id="pctIn" style="font-size:13px">0%</div></div>
-      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:14px"><div style="font-size:12px;color:#991b1b;font-weight:700">TOTAL PENGELUARAN (OUT)</div><div id="totalOut" style="font-size:28px;font-weight:800">0 PCE</div><div id="pctOut" style="font-size:13px">0%</div></div>
-      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px"><div style="font-size:12px;color:#1e40af;font-weight:700">SISA STOK DI GUDANG</div><div id="totalStok" style="font-size:28px;font-weight:800">0 PCE</div><div style="font-size:13px">IN - OUT</div></div>
+      <div style="background:#f0fdf4;border-radius:12px;padding:14px"><div style="font-size:12px;color:#166534;font-weight:700">TOTAL PEMASUKAN (IN)</div><div id="totalIn" style="font-size:28px;font-weight:800">0</div><div id="pctIn">0%</div></div>
+      <div style="background:#fef2f2;border-radius:12px;padding:14px"><div style="font-size:12px;color:#991b1b;font-weight:700">TOTAL PENGELUARAN (OUT)</div><div id="totalOut" style="font-size:28px;font-weight:800">0</div><div id="pctOut">0%</div></div>
+      <div style="background:#eff6ff;border-radius:12px;padding:14px"><div style="font-size:12px;color:#1e40af;font-weight:700">SISA STOK</div><div id="totalStok" style="font-size:28px;font-weight:800">0</div><div>IN - OUT</div></div>
     </div>
-    <div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px"><span>🟢 Pemasukan</span><span id="labelIn">0%</span></div><div class="bar"><div id="barIn" style="width:60%;background:#22c55e"></div></div></div>
-    <div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px"><span>🔴 Pengeluaran</span><span id="labelOut">0%</span></div><div class="bar"><div id="barOut" style="width:40%;background:#ef4444"></div></div></div>
-    <h4 style="margin-bottom:10px">Per Kategori</h4>
-    <div id="progressList"></div>
+    <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>🟢 Pemasukan</span><span id="labelIn">0%</span></div><div class="bar" style="margin-top:6px"><div id="barIn" style="width:60%;background:#22c55e"></div></div></div>
+    <div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>🔴 Pengeluaran</span><span id="labelOut">0%</span></div><div class="bar" style="margin-top:6px"><div id="barOut" style="width:40%;background:#ef4444"></div></div></div>
+    <h4>Per Kategori</h4><div id="progressList" style="margin-top:10px"></div>
+  </div>
+
+  <!-- MODEL - BARU -->
+  <div class="card" id="modelCard" style="display:none">
+    <h3>Model - Customer / Retail</h3>
+    <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter material Finished Goods-nya. Nanti bisa disambung ke kolom MODEL di database.</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="modelGrid"></div>
+    <div id="modelDetail" style="margin-top:16px"></div>
   </div>
 </div>
 
 <script>
 let DATA = [
-  {area:'RAW MATERIAL', rack:'Rack A', code:'A0111', item:'PLA-00001', desc:'SD425027 Assembled PCB', uom:'PCE', qty:6700, cat:'Material'},
-  {area:'A', rack:'A1', code:'PIM-00019', item:'PLA-000059', desc:'SL#19004 Plastic Cage House', uom:'PCE', qty:250, cat:'Material'},
-  {area:'B', rack:'B2', code:'PIM-00020', item:'ACC-270001', desc:'Screw KA 3*12 mm Plated Zinc', uom:'PCE', qty:1200, cat:'Material'},
-  {area:'C', rack:'C3', code:'PIM-00021', item:'FG-000101', desc:'Finished Goods - Cage Set', uom:'SET', qty:45, cat:'Finished Goods'},
-  {area:'D', rack:'D1', code:'PIM-00022', item:'CHM-000011', desc:'Chemical Coating 5L', uom:'LTR', qty:12, cat:'Chemical'},
-  {area:'E', rack:'E1', code:'PIM-00023', item:'CRT-000001', desc:'Critical Part - Motor', uom:'PCE', qty:3, cat:'Critical'},
+  {area:'FINISHED GOODS', rack:'Rack C', code:'A0112', item:'PLA-00001', desc:'SD425027 Assembled PCB', uom:'PCE', qty:6690, cat:'Finished Goods', model:'WALMART'},
+  {area:'A', rack:'A1', code:'PIM-00019', item:'PLA-000059', desc:'SL#19004 Plastic Cage House', uom:'PCE', qty:250, cat:'Material', model:'AT HOME'},
+  {area:'B', rack:'B2', code:'PIM-00020', item:'ACC-270001', desc:'Screw KA 3*12 mm Plated Zinc', uom:'PCE', qty:1200, cat:'Material', model:"BJ'S"},
+  {area:'C', rack:'C3', code:'PIM-00021', item:'FG-000101', desc:'Finished Goods - Cage Set', uom:'SET', qty:45, cat:'Finished Goods', model:'HSN'},
+  {area:'D', rack:'D1', code:'PIM-00022', item:'CHM-000011', desc:'Chemical Coating 5L', uom:'LTR', qty:12, cat:'Chemical', model:'LOWES'},
+  {area:'E', rack:'E1', code:'PIM-00023', item:'CRT-000001', desc:'Critical Part - Motor', uom:'PCE', qty:3, cat:'Critical', model:'QVC'},
 ];
-// Total awal buat Progress (nanti diganti data asli Supabase)
+let MODELS = ["AT HOME","BJ'S","HSN","LOWES","QVC","SAM'S","WALMART"];
 let TOTAL_IN = 28977, TOTAL_OUT = 12450;
-let currentCat='All', currentQ='';
+let currentCat='All', currentQ='', currentModel='';
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finished Goods') return '<span class="badge b-fg">Finished Goods</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
 function render(){
-  if(currentCat==='Progress'){ document.getElementById('tableCard').style.display='none'; document.getElementById('progressCard').style.display='block'; document.getElementById('title').innerText='Progress - Pemasukan & Pengeluaran'; renderProgress(); return; }
-  document.getElementById('tableCard').style.display='block'; document.getElementById('progressCard').style.display='none';
+  document.getElementById('tableCard').style.display = (currentCat==='Progress'||currentCat==='Model') ? 'none':'block';
+  document.getElementById('progressCard').style.display = currentCat==='Progress' ? 'block':'none';
+  document.getElementById('modelCard').style.display = currentCat==='Model' ? 'block':'none';
+  if(currentCat==='Progress'){ document.getElementById('title').innerText='Progress - Pemasukan & Pengeluaran'; renderProgress(); return; }
+  if(currentCat==='Model'){ document.getElementById('title').innerText='Model - AT HOME • BJ\'S • HSN • LOWES • QVC • SAM\'S • WALMART'; renderModel(); return; }
   let f = DATA.filter(d => (currentCat==='All' || d.cat===currentCat));
   if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d => (d.item+d.desc+d.area+d.rack+d.code).toLowerCase().includes(q)); }
   document.getElementById('title').innerText = currentCat==='All' ? 'All Location - Trending Material' : currentCat;
@@ -138,29 +156,34 @@ function renderProgress(){
   document.getElementById('totalIn').innerText = TOTAL_IN.toLocaleString('id-ID')+' PCE';
   document.getElementById('totalOut').innerText = TOTAL_OUT.toLocaleString('id-ID')+' PCE';
   document.getElementById('totalStok').innerText = (TOTAL_IN - TOTAL_OUT).toLocaleString('id-ID')+' PCE';
-  document.getElementById('pctIn').innerText = pIn+'% dari total transaksi'; document.getElementById('pctOut').innerText = pOut+'% dari total transaksi';
+  document.getElementById('pctIn').innerText = pIn+'% dari total'; document.getElementById('pctOut').innerText = pOut+'% dari total';
   document.getElementById('labelIn').innerText = pIn+'%'; document.getElementById('labelOut').innerText = pOut+'%';
   document.getElementById('barIn').style.width = pIn+'%'; document.getElementById('barOut').style.width = pOut+'%';
-  // Per kategori - contoh, nanti dari data asli
-  let cats = [
-    {name:'Material', in:18500, out:8200, color:'#2563eb'},
-    {name:'Finished Goods', in:6200, out:2900, color:'#22c55e'},
-    {name:'Chemical', in:2100, out:650, color:'#eab308'},
-    {name:'Critical', in:2177, out:700, color:'#ef4444'},
-  ];
-  document.getElementById('progressList').innerHTML = cats.map(c=>{
-    let t=c.in+c.out; let pi=Math.round(c.in/t*100);
-    return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${c.name}</span><span>IN ${pi}% • OUT ${100-pi}% • (${c.in.toLocaleString('id-ID')} / ${c.out.toLocaleString('id-ID')})</span></div><div class="bar" style="margin-top:6px"><div style="width:${pi}%;background:${c.color}"></div></div></div>`;
-  }).join('');
+  let cats = [{name:'Material',in:18500,out:8200,color:'#2563eb'},{name:'Finished Goods',in:6200,out:2900,color:'#22c55e'},{name:'Chemical',in:2100,out:650,color:'#eab308'},{name:'Critical',in:2177,out:700,color:'#ef4444'}];
+  document.getElementById('progressList').innerHTML = cats.map(c=>{ let t=c.in+c.out; let pi=Math.round(c.in/t*100); return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${c.name}</span><span>IN ${pi}% • OUT ${100-pi}%</span></div><div class="bar" style="margin-top:6px"><div style="width:${pi}%;background:${c.color}"></div></div></div>`; }).join('');
 }
+function renderModel(){
+  document.getElementById('modelGrid').innerHTML = MODELS.map(m=>{
+    let count = DATA.filter(d=>d.model===m).length;
+    let qty = DATA.filter(d=>d.model===m).reduce((s,d)=>s+d.qty,0);
+    return `<div class="model-card" onclick="filterModel('${m}')"><div style="font-weight:800;font-size:16px">${m}</div><div style="font-size:12px;color:#666;margin-top:4px">${count} item • ${qty.toLocaleString('id-ID')} PCE</div><div style="font-size:12px;color:#2563eb;font-weight:700;margin-top:6px">Lihat →</div></div>`;
+  }).join('');
+  if(currentModel){
+    let f = DATA.filter(d=>d.model===currentModel);
+    document.getElementById('modelDetail').innerHTML = `<h4 style="margin-bottom:8px">Model: ${currentModel} - ${f.length} item</h4><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>RACK</th><th>QTY</th></tr></thead><tbody>${f.map(d=>`<tr><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.rack} (${d.code})</td><td><b>${d.qty}</b></td></tr>`).join('') || '<tr><td colspan=4 style="text-align:center;color:#888">Belum ada data untuk model ini - nanti dari database</td></tr>'}</tbody></table>`;
+  } else {
+    document.getElementById('modelDetail').innerHTML = `<p style="font-size:13px;color:#888">Klik salah satu Model di atas, nanti tabel item-nya muncul di sini.</p>`;
+  }
+}
+function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){ currentCat=cat; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(el && el.parentElement.classList.contains('tabs')) el.classList.add('active'); document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active', a.dataset.cat===cat)); render(); }
-function doSearch(v){ currentQ=v; if(currentCat==='Progress') currentCat='All'; render(); }
+function doSearch(v){ currentQ=v; if(currentCat==='Progress'||currentCat==='Model') currentCat='All'; render(); }
 function autoFill(code){ if(code==='PLA-00001'){ document.getElementById('inDesc').value='SD425027 Assembled PCB'; document.getElementById('inUom').value='PCE'; } }
 function stockIn(){
   const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value;
   TOTAL_IN+=qty; document.getElementById('msg').innerText=`Berhasil IN ${qty} ${item} ke ${rak}`; document.getElementById('msg').style.color='#166534';
-  let row = DATA.find(d=>d.item===item); if(row) row.qty+=qty; else DATA.unshift({area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code:rak.split(' ')[0], item:item, desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value, qty:qty, cat:'Material'});
-  render(); if(currentCat==='Progress') renderProgress();
+  let row = DATA.find(d=>d.item===item); if(row) row.qty+=qty; else DATA.unshift({area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code:rak.split(' ')[0], item:item, desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value, qty:qty, cat:'Material', model:'WALMART'});
+  render();
 }
 function stockOut(){
   const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value;
