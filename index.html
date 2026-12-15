@@ -19,11 +19,13 @@
   .hero{margin:22px 28px 0;border-radius:22px;padding:32px 18px 30px;text-align:center;background:linear-gradient(115deg,#1e3a8a 0%,#2563eb 28%,#06b6d4 55%,#10b981 78%,#22c55e 100%);color:#fff}
   .hero h1{font-size:32px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
-  .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
-  .hero-box label{font-size:10px;font-weight:700;color:#666}
-  .hero-box input,.hero-box select{width:100%;padding:9px;border:1.5px solid transparent;border-radius:8px;margin-top:4px;font-size:13px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
-  .hero-box input:focus,.hero-box select:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
-  .one-row{display:grid;grid-template-columns:1.1fr 1.3fr 1.2fr 1fr 1.6fr 0.6fr 0.7fr;gap:10px}
+  .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:18px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
+  .hero-box label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;letter-spacing:.3px}
+  /* 5 KOTAK SEJAJAR, SEMUA SAMA TINGGI, LABEL DI ATAS */
+  .hero-box input{width:100%;height:42px;padding:10px 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
+  .hero-box input:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
+  .hero-box input[readonly]{background:#f8fafc;color:#334155}
+  .five-row{display:grid;grid-template-columns:1fr 1fr 1fr 1.8fr 0.7fr;gap:12px;align-items:end}
   .wrap{padding:22px 28px 40px}
   .wrap h2{font-size:22px;margin-bottom:14px}
   .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
@@ -38,7 +40,7 @@
   .bar{height:12px;background:#eee;border-radius:999px;overflow:hidden}
   .bar > div{height:100%;border-radius:999px}
   .model-card{border:1.5px solid transparent;border-radius:14px;padding:16px;cursor:pointer;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
-  @media(max-width:900px){.one-row{grid-template-columns:1fr 1fr} header{flex-wrap:wrap;gap:10px} .search-top{width:100%}}
+  @media(max-width:900px){.five-row{grid-template-columns:1fr 1fr} header{flex-wrap:wrap;gap:10px} .search-top{width:100%}}
 </style>
 </head>
 <body>
@@ -60,19 +62,20 @@
 
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p id="heroSub">Klik kategori di atas → AREA & RACK auto keisi → KODE RAK ketik manual → ITEM CODE ketik → Deskripsi auto → QTY manual → STOCK IN / OUT</p>
+  <p id="heroSub">Klik kategori di atas → ketik RACK manual → ketik KODE RAK → ketik ITEM CODE → Deskripsi auto → isi QTY</p>
   <div class="hero-box">
-    <div class="one-row">
-      <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>INJECTION</option><option>MATERIAL</option><option>FINISH GOOD</option><option>CHEMICAL</option><option>CRITICAL</option></select></div>
-      <div><label>RACK - Auto Filter dari AREA</label><select id="inRack"></select></div>
-      <!-- KODE RAK JADI KETIK MANUAL -->
-      <div><label>KODE RAK - Ketik Manual</label><input id="inKodeRak" placeholder="Ketik: A0112" list="kodeRakList"><datalist id="kodeRakList"><option value="A0111"><option value="A0112"><option value="B0201"><option value="C0301"><option value="INJ-01"></datalist></div>
-      <div><label>ITEM CODE - Deskripsi Auto</label><input id="inItemCode" placeholder="PLA-00001 / PLA-000059" oninput="autoFill(this.value)" list="itemList"><datalist id="itemList"></datalist></div>
-      <div><label>ITEM DESCRIPTION - Auto Isi</label><input id="inDesc" placeholder="Auto isi setelah ketik Item Code"></div>
-      <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
-      <div><label>QTY - Isi Manual</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
+    <!-- SIMPLE: CUMA 5 KOTAK, SEMUA KETIK MANUAL, LABEL DI ATAS, SEJAJAR -->
+    <div class="five-row">
+      <div><label>RACK</label><input id="inRack" placeholder="Ketik: Rack A"></div>
+      <div><label>KODE RAK</label><input id="inKodeRak" placeholder="Ketik: A0112"></div>
+      <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: PLA-00001" oninput="autoFill(this.value)"></div>
+      <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto isi setelah ketik Item Code" readonly></div>
+      <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+    <!-- AREA & UOM DISEMBUNYIKAN, TAPI TETAP JALAN OTOMATIS DI BELAKANG -->
+    <input type="hidden" id="inArea" value="MATERIAL">
+    <input type="hidden" id="inUom" value="PCE">
+    <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
       <button onclick="stockIn()" style="background:#111;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">+ STOCK IN</button>
       <button onclick="stockOut()" style="background:#fff;border:1px solid #ddd;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">- STOCK OUT</button>
       <span id="msg" style="font-size:13px;color:#166534">Siap input. Pilih kategori di atas dulu.</span>
@@ -96,7 +99,7 @@
 
   <div class="card" id="tableCard">
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
-    <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan. Coba Kode Rak / Item Code / Deskripsi lain.</div>
+    <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
 
   <div class="card" id="progressCard" style="display:none">
@@ -121,25 +124,15 @@
 </div>
 
 <script>
-// MASTER ITEM - nanti ganti dengan fetch dari Supabase item_master
-// Format: ITEM CODE -> Deskripsi, UOM, Area, Rack
 const ITEM_MASTER = {
-  'PLA-00001':{desc:'SD425027 Assembled PCB', uom:'PCE', area:'FINISH GOOD', rack:'Rack C - FINISH GOOD'},
-  'PLA-000059':{desc:'SL#19004 Plastic Cage House', uom:'PCE', area:'MATERIAL', rack:'Rack A - MATERIAL'},
-  'PLA-000060':{desc:'SL#19005 Top Hat', uom:'PCE', area:'MATERIAL', rack:'Rack A - MATERIAL'},
-  'ACC-270001':{desc:'Screw KA 3*12 mm Plated Zinc', uom:'PCE', area:'MATERIAL', rack:'Rack B - MATERIAL'},
-  'INJ-00001':{desc:'Injection Mold - Cage Body', uom:'PCE', area:'INJECTION', rack:'Rack INJ - INJECTION'},
-  'FG-000101':{desc:'Finish Good - Cage Set', uom:'SET', area:'FINISH GOOD', rack:'Rack C - FINISH GOOD'},
-  'CHM-000011':{desc:'Chemical Coating 5L', uom:'LTR', area:'CHEMICAL', rack:'Rack D - CHEMICAL'},
-  'CRT-000001':{desc:'Critical Part - Motor', uom:'PCE', area:'CRITICAL', rack:'Rack E - CRITICAL'},
-};
-// RACK PER AREA - Rack auto ke-filter dari Area
-const RACK_MAP = {
-  'INJECTION':['Rack INJ - INJECTION (40)','Rack INJ-2 - INJECTION (30)'],
-  'MATERIAL':['Rack A - MATERIAL (264)','Rack B - MATERIAL (120)'],
-  'FINISH GOOD':['Rack C - FINISH GOOD (180)','Rack F - FINISH GOOD (90)'],
-  'CHEMICAL':['Rack D - CHEMICAL (50)'],
-  'CRITICAL':['Rack E - CRITICAL (25)'],
+  'PLA-00001':{desc:'SD425027 Assembled PCB', uom:'PCE', area:'FINISH GOOD'},
+  'PLA-000059':{desc:'SL#19004 Plastic Cage House', uom:'PCE', area:'MATERIAL'},
+  'PLA-000060':{desc:'SL#19005 Top Hat', uom:'PCE', area:'MATERIAL'},
+  'ACC-270001':{desc:'Screw KA 3*12 mm Plated Zinc', uom:'PCE', area:'MATERIAL'},
+  'INJ-00001':{desc:'Injection Mold - Cage Body', uom:'PCE', area:'INJECTION'},
+  'FG-000101':{desc:'Finish Good - Cage Set', uom:'SET', area:'FINISH GOOD'},
+  'CHM-000011':{desc:'Chemical Coating 5L', uom:'LTR', area:'CHEMICAL'},
+  'CRT-000001':{desc:'Critical Part - Motor', uom:'PCE', area:'CRITICAL'},
 };
 let DATA = [
   {area:'FINISH GOOD', rack:'Rack C', code:'A0112', item:'PLA-00001', desc:'SD425027 Assembled PCB', uom:'PCE', qty:6690, cat:'Finish Good', model:'WALMART'},
@@ -153,19 +146,7 @@ let DATA = [
 let MODELS = ["AT HOME","BJ'S","HSN","LOWES","QVC","SAM'S","WALMART"];
 let TOTAL_IN = 28977, TOTAL_OUT = 12450;
 let currentCat='All', currentQ='', currentModel='';
-// Isi datalist Item Code
-document.getElementById('itemList').innerHTML = Object.keys(ITEM_MASTER).map(k=>`<option value="${k}">${ITEM_MASTER[k].desc}</option>`).join('');
-
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
-
-function onAreaChange(){
-  let area = document.getElementById('inArea').value;
-  let racks = RACK_MAP[area] || [];
-  document.getElementById('inRack').innerHTML = racks.map(r=>`<option>${r}</option>`).join('');
-  document.getElementById('inKodeRak').value=''; // Kode Rak kosong, ketik manual
-  document.getElementById('inKodeRak').focus();
-}
-
 function render(){
   document.getElementById('tableCard').style.display = (currentCat==='Progress'||currentCat==='Model') ? 'none':'block';
   document.getElementById('progressCard').style.display = currentCat==='Progress' ? 'block':'none';
@@ -173,7 +154,6 @@ function render(){
   if(currentCat==='Progress'){ document.getElementById('title').innerText='Progress - Pemasukan & Pengeluaran'; renderProgress(); return; }
   if(currentCat==='Model'){ document.getElementById('title').innerText='Model - AT HOME • BJ\'S • HSN • LOWES • QVC • SAM\'S • WALMART'; renderModel(); return; }
   let f = DATA.filter(d => (currentCat==='All' || d.cat===currentCat));
-  // SEARCH BISA PAKAI KODE RAK / ITEM CODE / ITEM DESCRIPTION
   if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d => (d.code+' '+d.item+' '+d.desc).toLowerCase().includes(q)); }
   document.getElementById('title').innerText = currentCat==='All' ? 'All Location - Trending Material' : currentCat + ' - ' + f.length + ' item';
   document.getElementById('tbody').innerHTML = f.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
@@ -195,57 +175,39 @@ function renderModel(){
   if(currentModel){ let f = DATA.filter(d=>d.model===currentModel); document.getElementById('modelDetail').innerHTML = `<h4 style="margin-bottom:8px">Model: ${currentModel} - ${f.length} item</h4><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>RACK</th><th>QTY</th></tr></thead><tbody>${f.map(d=>`<tr><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.rack} (${d.code})</td><td><b>${d.qty}</b></td></tr>`).join('') || '<tr><td colspan=4 style="text-align:center;color:#888">Belum ada data</td></tr>'}</tbody></table>`; } else { document.getElementById('modelDetail').innerHTML = `<p style="font-size:13px;color:#888">Klik salah satu Model di atas.</p>`; }
 }
 function filterModel(m){ currentModel=m; renderModel(); }
-
-// KLIK KATEGORI DI ATAS -> TENGAH AUTO ISI + BAWAH AUTO FILTER
 function setCat(el,cat){
   currentCat=cat;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(el && el.parentElement.classList.contains('tabs')) el.classList.add('active');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active', a.dataset.cat===cat));
-  // Kalau klik kategori barang (bukan Progress/Model/History), auto isi form tengah
   let areaMap = {'Injection':'INJECTION','Material':'MATERIAL','Finish Good':'FINISH GOOD','Chemical':'CHEMICAL','Critical':'CRITICAL'};
   if(areaMap[cat]){
     document.getElementById('inArea').value = areaMap[cat];
-    onAreaChange();
-    document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${areaMap[cat]}, RACK sudah difilter. Tinggal ketik KODE RAK manual, ketik ITEM CODE, isi QTY.`;
-    document.getElementById('msg').innerText = `Mode ${cat} - AREA ${areaMap[cat]} sudah auto keisi.`;
-    // Kosongkan Item Code & QTY biar siap input baru
-    document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value='';
+    document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${areaMap[cat]}. Tinggal ketik RACK, KODE RAK, ITEM CODE, QTY.`;
+    document.getElementById('msg').innerText = `Mode ${cat} - AREA ${areaMap[cat]} sudah auto keisi di belakang.`;
+    document.getElementById('inRack').value=''; document.getElementById('inKodeRak').value=''; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inQty').value='';
+    document.getElementById('inRack').focus();
   }
   render();
 }
 function doSearch(v){ currentQ=v; if(currentCat==='Progress'||currentCat==='Model') currentCat='All'; render(); }
-// KETIK ITEM CODE -> DESKRIPSI + UOM + AREA + RACK AUTO ISI
 function autoFill(code){
   code = code.trim().toUpperCase();
   let m = ITEM_MASTER[code];
-  if(m){
-    document.getElementById('inDesc').value = m.desc;
-    document.getElementById('inUom').value = m.uom;
-    document.getElementById('inArea').value = m.area;
-    onAreaChange();
-    // Pilih rack yang sesuai
-    let sel = document.getElementById('inRack');
-    for(let o of sel.options){ if(o.text.includes(m.rack.split(' - ')[1])) sel.value=o.text; }
-    document.getElementById('msg').innerText = `Item ${code} ketemu: ${m.desc} - tinggal ketik KODE RAK + QTY.`;
-    document.getElementById('msg').style.color='#166534';
-    document.getElementById('inKodeRak').focus();
-  }
+  if(m){ document.getElementById('inDesc').value = m.desc; document.getElementById('inUom').value = m.uom; document.getElementById('inArea').value = m.area; document.getElementById('msg').innerText = `Item ${code} ketemu: ${m.desc} - tinggal isi RACK, KODE RAK, QTY.`; document.getElementById('msg').style.color='#166534'; }
 }
 function stockIn(){
-  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value;
-  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
-  TOTAL_IN+=qty; document.getElementById('msg').innerText=`Berhasil IN ${qty} ${item} ke ${rak}`; document.getElementById('msg').style.color='#166534';
-  let row = DATA.find(d=>d.item===item && d.code===rak); if(row) row.qty+=qty; else DATA.unshift({area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code:rak, item:item, desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value, qty:qty, cat:currentCat==='All'?'Material':currentCat, model:'WALMART'});
+  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value; const rackName=document.getElementById('inRack').value;
+  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu RACK, KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
+  TOTAL_IN+=qty; document.getElementById('msg').innerText=`Berhasil IN ${qty} ${item} ke ${rackName} / ${rak}`; document.getElementById('msg').style.color='#166534';
+  let row = DATA.find(d=>d.item===item && d.code===rak); if(row) row.qty+=qty; else DATA.unshift({area:document.getElementById('inArea').value, rack:rackName, code:rak, item:item, desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value, qty:qty, cat:currentCat==='All'?'Material':currentCat, model:'WALMART'});
   render();
 }
 function stockOut(){
-  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value;
-  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
-  TOTAL_OUT+=qty; document.getElementById('msg').innerText=`Berhasil OUT ${qty} ${item} dari ${rak}`; document.getElementById('msg').style.color='#991b1b';
+  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value; const rackName=document.getElementById('inRack').value;
+  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu RACK, KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
+  TOTAL_OUT+=qty; document.getElementById('msg').innerText=`Berhasil OUT ${qty} ${item} dari ${rackName} / ${rak}`; document.getElementById('msg').style.color='#991b1b';
   let row = DATA.find(d=>d.item===item); if(row) row.qty=Math.max(0,row.qty-qty); render();
 }
-// Init awal
-onAreaChange();
 render();
 </script>
 </body>
