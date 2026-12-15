@@ -20,8 +20,7 @@
   .hero h1{font-size:32px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
   .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:18px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
-  .hero-box label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;letter-spacing:.3px}
-  /* 5 KOTAK SEJAJAR, SEMUA SAMA TINGGI, LABEL DI ATAS */
+  .hero-box label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:6px}
   .hero-box input{width:100%;height:42px;padding:10px 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
   .hero-box input:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
   .hero-box input[readonly]{background:#f8fafc;color:#334155}
@@ -37,10 +36,15 @@
   td{padding:12px;font-size:14px;border-bottom:1px solid #f0f0f0}
   .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
   .b-mat{background:#dbeafe;color:#1e40af}.b-fg{background:#dcfce7;color:#166534}.b-chem{background:#fef9c3;color:#854d0e}.b-crit{background:#fee2e2;color:#991b1b}.b-inj{background:#ede9fe;color:#6d28d9}
-  .bar{height:12px;background:#eee;border-radius:999px;overflow:hidden}
-  .bar > div{height:100%;border-radius:999px}
+  /* LINGKARAN PROGRESS KAYAK FOTO */
+  .circle-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;text-align:center;margin:10px 0 22px}
+  .circle-item{padding:16px 10px}
+  .circle-pct{font-size:26px;font-weight:700;color:#64748b;margin-bottom:4px}
+  .circle-dot{width:10px;height:10px;border-radius:50%;margin:0 auto 10px}
+  .circle-label{font-weight:700;font-size:15px;margin-top:10px}
+  .circle-sub{font-size:12px;color:#888;line-height:1.4;margin-top:6px}
   .model-card{border:1.5px solid transparent;border-radius:14px;padding:16px;cursor:pointer;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
-  @media(max-width:900px){.five-row{grid-template-columns:1fr 1fr} header{flex-wrap:wrap;gap:10px} .search-top{width:100%}}
+  @media(max-width:900px){.five-row{grid-template-columns:1fr 1fr} .circle-wrap{grid-template-columns:1fr} header{flex-wrap:wrap;gap:10px} .search-top{width:100%}}
 </style>
 </head>
 <body>
@@ -64,7 +68,6 @@
   <h1>Find Your Material Location in Seconds</h1>
   <p id="heroSub">Klik kategori di atas → ketik RACK manual → ketik KODE RAK → ketik ITEM CODE → Deskripsi auto → isi QTY</p>
   <div class="hero-box">
-    <!-- SIMPLE: CUMA 5 KOTAK, SEMUA KETIK MANUAL, LABEL DI ATAS, SEJAJAR -->
     <div class="five-row">
       <div><label>RACK</label><input id="inRack" placeholder="Ketik: Rack A"></div>
       <div><label>KODE RAK</label><input id="inKodeRak" placeholder="Ketik: A0112"></div>
@@ -72,7 +75,6 @@
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto isi setelah ketik Item Code" readonly></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
-    <!-- AREA & UOM DISEMBUNYIKAN, TAPI TETAP JALAN OTOMATIS DI BELAKANG -->
     <input type="hidden" id="inArea" value="MATERIAL">
     <input type="hidden" id="inUom" value="PCE">
     <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
@@ -102,17 +104,14 @@
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
 
+  <!-- PROGRESS - LINGKARAN KAYAK FOTO -->
   <div class="card" id="progressCard" style="display:none">
-    <h3>Progress Material - Pemasukan vs Pengeluaran</h3>
-    <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik STOCK IN / OUT di atas, angka ini ikut berubah.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px">
-      <div style="background:#f0fdf4;border-radius:12px;padding:14px"><div style="font-size:12px;color:#166534;font-weight:700">TOTAL PEMASUKAN (IN)</div><div id="totalIn" style="font-size:28px;font-weight:800">0</div><div id="pctIn">0%</div></div>
-      <div style="background:#fef2f2;border-radius:12px;padding:14px"><div style="font-size:12px;color:#991b1b;font-weight:700">TOTAL PENGELUARAN (OUT)</div><div id="totalOut" style="font-size:28px;font-weight:800">0</div><div id="pctOut">0%</div></div>
-      <div style="background:#eff6ff;border-radius:12px;padding:14px"><div style="font-size:12px;color:#1e40af;font-weight:700">SISA STOK</div><div id="totalStok" style="font-size:28px;font-weight:800">0</div><div>IN - OUT</div></div>
-    </div>
-    <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>🟢 Pemasukan</span><span id="labelIn">0%</span></div><div class="bar" style="margin-top:6px"><div id="barIn" style="width:60%;background:#22c55e"></div></div></div>
-    <div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>🔴 Pengeluaran</span><span id="labelOut">0%</span></div><div class="bar" style="margin-top:6px"><div id="barOut" style="width:40%;background:#ef4444"></div></div></div>
-    <h4>Per Kategori</h4><div id="progressList" style="margin-top:10px"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span style="font-size:22px;font-weight:900;color:#7c3aed">//</span><span style="font-weight:700;color:#334155">editable infographics</span><span style="font-size:22px;font-weight:900;color:#2563eb">/</span></div>
+    <p style="font-size:13px;color:#666;margin-bottom:8px">Persentase dari total transaksi. Klik STOCK IN / OUT di atas, lingkaran ini ikut berubah.</p>
+    <div class="circle-wrap" id="mainCircles"></div>
+    <hr style="border:none;border-top:1px solid #eee;margin:6px 0 18px">
+    <h3 style="margin-bottom:14px">Progress Per Kategori</h3>
+    <div class="circle-wrap" id="catCircles" style="grid-template-columns:repeat(5,1fr)"></div>
   </div>
 
   <div class="card" id="modelCard" style="display:none">
@@ -147,6 +146,58 @@ let MODELS = ["AT HOME","BJ'S","HSN","LOWES","QVC","SAM'S","WALMART"];
 let TOTAL_IN = 28977, TOTAL_OUT = 12450;
 let currentCat='All', currentQ='', currentModel='';
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
+
+// BUAT LINGKARAN DONUT KAYAK FOTO - pakai SVG
+function donut(pct, color, color2, icon, size){
+  size = size || 160;
+  let r = 62, c = 2 * Math.PI * r;
+  let off = c * (1 - pct/100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 160 160">
+    <circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="12"/>
+    <circle cx="80" cy="80" r="${r}" fill="none" stroke="url(#g${color.replace('#','')})" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 80 80)"/>
+    <defs><linearGradient id="g${color.replace('#','')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
+    <circle cx="80" cy="80" r="48" fill="#f8fafc"/>
+    <text x="80" y="88" text-anchor="middle" font-size="28">${icon}</text>
+  </svg>`;
+}
+function renderProgress(){
+  let total = TOTAL_IN + TOTAL_OUT;
+  let pIn = total ? Math.round(TOTAL_IN/total*100) : 0;
+  let pOut = total ? 100 - pIn : 0;
+  let pStok = TOTAL_IN ? Math.round((TOTAL_IN - TOTAL_OUT)/TOTAL_IN*100) : 0;
+  // 3 LINGKARAN UTAMA - KAYAK FOTO: 64% / 87% / 35% jadi Pemasukan / Pengeluaran / Sisa
+  let mains = [
+    {pct:pIn, c1:'#14b8a6', c2:'#22d3ee', icon:'🏠', label:'Pemasukan', sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE sudah masuk ke gudang dari total ${total.toLocaleString('id-ID')} transaksi.`},
+    {pct:pOut, c1:'#2563eb', c2:'#60a5fa', icon:'💼', label:'Pengeluaran', sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE sudah keluar dari gudang untuk produksi / pengiriman.`},
+    {pct:pStok, c1:'#7c3aed', c2:'#c084fc', icon:'💬', label:'Sisa Stok', sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih tersisa di gudang (${pStok}% dari total masuk).`},
+  ];
+  document.getElementById('mainCircles').innerHTML = mains.map(m=>`
+    <div class="circle-item">
+      <div class="circle-pct">${m.pct}%</div>
+      <div class="circle-dot" style="background:${m.c1}"></div>
+      ${donut(m.pct, m.c1, m.c2, m.icon, 160)}
+      <div class="circle-label" style="color:${m.c1}">[ ${m.label} ]</div>
+      <div class="circle-sub">${m.sub}</div>
+    </div>`).join('');
+  // LINGKARAN PER KATEGORI
+  let cats = [
+    {name:'Injection', in:3200, out:1100, c1:'#7c3aed', c2:'#c084fc', icon:'🏭'},
+    {name:'Material', in:18500, out:8200, c1:'#2563eb', c2:'#60a5fa', icon:'📦'},
+    {name:'Finish Good', in:6200, out:2900, c1:'#059669', c2:'#34d399', icon:'✅'},
+    {name:'Chemical', in:2100, out:650, c1:'#ca8a04', c2:'#facc15', icon:'🧪'},
+    {name:'Critical', in:2177, out:700, c1:'#dc2626', c2:'#f87171', icon:'⚠️'},
+  ];
+  document.getElementById('catCircles').innerHTML = cats.map(c=>{
+    let t=c.in+c.out; let pi=Math.round(c.in/t*100);
+    return `<div class="circle-item">
+      <div class="circle-pct" style="font-size:20px">${pi}%</div>
+      <div class="circle-dot" style="background:${c.c1}"></div>
+      ${donut(pi, c.c1, c.c2, c.icon, 120)}
+      <div class="circle-label" style="font-size:13px;color:${c.c1}">[ ${c.name} ]</div>
+      <div class="circle-sub">IN ${c.in.toLocaleString('id-ID')} • OUT ${c.out.toLocaleString('id-ID')}</div>
+    </div>`;
+  }).join('');
+}
 function render(){
   document.getElementById('tableCard').style.display = (currentCat==='Progress'||currentCat==='Model') ? 'none':'block';
   document.getElementById('progressCard').style.display = currentCat==='Progress' ? 'block':'none';
@@ -158,17 +209,6 @@ function render(){
   document.getElementById('title').innerText = currentCat==='All' ? 'All Location - Trending Material' : currentCat + ' - ' + f.length + ' item';
   document.getElementById('tbody').innerHTML = f.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
   document.getElementById('empty').style.display = f.length ? 'none':'block';
-}
-function renderProgress(){
-  let total = TOTAL_IN + TOTAL_OUT; let pIn = total? Math.round(TOTAL_IN/total*100):0; let pOut = total? 100-pIn:0;
-  document.getElementById('totalIn').innerText = TOTAL_IN.toLocaleString('id-ID')+' PCE';
-  document.getElementById('totalOut').innerText = TOTAL_OUT.toLocaleString('id-ID')+' PCE';
-  document.getElementById('totalStok').innerText = (TOTAL_IN - TOTAL_OUT).toLocaleString('id-ID')+' PCE';
-  document.getElementById('pctIn').innerText = pIn+'% dari total'; document.getElementById('pctOut').innerText = pOut+'% dari total';
-  document.getElementById('labelIn').innerText = pIn+'%'; document.getElementById('labelOut').innerText = pOut+'%';
-  document.getElementById('barIn').style.width = pIn+'%'; document.getElementById('barOut').style.width = pOut+'%';
-  let cats = [{name:'Injection',in:3200,out:1100,color:'#7c3aed'},{name:'Material',in:18500,out:8200,color:'#2563eb'},{name:'Finish Good',in:6200,out:2900,color:'#22c55e'},{name:'Chemical',in:2100,out:650,color:'#eab308'},{name:'Critical',in:2177,out:700,color:'#ef4444'}];
-  document.getElementById('progressList').innerHTML = cats.map(c=>{ let t=c.in+c.out; let pi=Math.round(c.in/t*100); return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${c.name}</span><span>IN ${pi}% • OUT ${100-pi}%</span></div><div class="bar" style="margin-top:6px"><div style="width:${pi}%;background:${c.color}"></div></div></div>`; }).join('');
 }
 function renderModel(){
   document.getElementById('modelGrid').innerHTML = MODELS.map(m=>{ let count = DATA.filter(d=>d.model===m).length; let qty = DATA.filter(d=>d.model===m).reduce((s,d)=>s+d.qty,0); return `<div class="model-card" onclick="filterModel('${m}')"><div style="font-weight:800;font-size:16px">${m}</div><div style="font-size:12px;color:#666;margin-top:4px">${count} item • ${qty.toLocaleString('id-ID')} PCE</div><div style="font-size:12px;color:#2563eb;font-weight:700;margin-top:6px">Lihat →</div></div>`; }).join('');
