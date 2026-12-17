@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WAREHOUSE LOCATION</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
   body{background:#f8f9fb;color:#1a1a2e}
@@ -20,7 +21,6 @@
   .hero h1{font-size:32px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
   .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
-  /* FIX SEJAJAR: label 1 baris, input/select tinggi sama 44px */
   .hero-box label{display:block;height:16px;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-box input,.hero-box select{display:block;width:100%;height:44px;padding:0 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
   .hero-box input:focus,.hero-box select:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
@@ -36,10 +36,9 @@
   td{padding:12px;font-size:14px;border-bottom:1px solid #f0f0f0}
   .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
   .b-mat{background:#dbeafe;color:#1e40af}.b-fg{background:#dcfce7;color:#166534}.b-chem{background:#fef9c3;color:#854d0e}.b-crit{background:#fee2e2;color:#991b1b}.b-inj{background:#ede9fe;color:#6d28d9}
-  /* LINGKARAN HD BIRU-HIJAU */
   .hd-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin:16px 0 22px}
   .hd-card{background:#fff;border:1px solid #eef2f7;border-radius:22px;padding:24px 16px;text-align:center;box-shadow:0 10px 30px rgba(37,99,235,.08)}
-  .hd-pct{font-size:36px;font-weight:900;color:#0f2040;line-height:1;letter-spacing:-1px}
+  .hd-pct{font-size:36px;font-weight:900;color:#0f2040;line-height:1}
   .hd-cap{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1px;margin-top:4px}
   .hd-label{font-weight:800;font-size:15px;margin-top:12px;color:#2563eb}
   .hd-sub{font-size:12px;color:#64748b;line-height:1.5;margin-top:6px}
@@ -63,28 +62,26 @@
   <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi" oninput="doSearch(this.value)"></div>
   <button class="btn-login">Log in</button>
 </header>
-
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p id="heroSub">Klik kategori di atas → AREA & RACK auto keisi → KODE RAK ketik manual → ITEM CODE ketik → Deskripsi auto → QTY manual → STOCK IN / OUT</p>
+  <p id="heroSub">Klik kategori → AREA & RACK auto → KODE RAK ketik → ITEM CODE ketik → Deskripsi auto dari Supabase → QTY → STOCK IN / OUT</p>
   <div class="hero-box">
     <div class="one-row">
       <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>INJECTION</option><option>MATERIAL</option><option>FINISH GOOD</option><option>CHEMICAL</option><option>CRITICAL</option></select></div>
       <div><label>RACK</label><select id="inRack"></select></div>
       <div><label>KODE RAK</label><input id="inKodeRak" placeholder="Ketik: A0112"></div>
-      <div><label>ITEM CODE</label><input id="inItemCode" placeholder="PLA-00001" oninput="autoFill(this.value)"></div>
-      <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto isi"></div>
+      <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
+      <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
       <button onclick="stockIn()" style="background:#111;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">+ STOCK IN</button>
       <button onclick="stockOut()" style="background:#fff;border:1px solid #ddd;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">- STOCK OUT</button>
-      <span id="msg" style="font-size:13px;color:#166534">Siap input. Pilih kategori di atas dulu.</span>
+      <span id="msg" style="font-size:13px;color:#166534">Menghubungkan ke Supabase...</span>
     </div>
   </div>
 </div>
-
 <div class="wrap">
   <h2 id="title">All Location - Trending Material</h2>
   <div class="tabs">
@@ -98,21 +95,18 @@
     <button onclick="setCat(this,'Model')">Model</button>
     <button onclick="setCat(this,'History')">History</button>
   </div>
-
   <div class="card" id="tableCard">
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
-    <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan. Coba Kode Rak / Item Code / Deskripsi lain.</div>
+    <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
-
   <div class="card" id="progressCard" style="display:none">
     <h3 style="font-size:20px">Progress Material - Pemasukan vs Pengeluaran</h3>
-    <p style="font-size:13px;color:#666;margin:6px 0 4px">Klik STOCK IN / OUT di atas, lingkaran ini ikut berubah otomatis.</p>
+    <p style="font-size:13px;color:#666;margin:6px 0 4px">Dihitung dari tabel stock_transaksi di Supabase, bukan angka contoh lagi.</p>
     <div class="hd-wrap" id="mainCircles"></div>
     <hr style="border:none;border-top:1px solid #eee;margin:4px 0 18px">
     <h3 style="margin-bottom:14px">Progress Per Kategori</h3>
     <div class="hd-wrap" id="catCircles" style="grid-template-columns:repeat(5,1fr)"></div>
   </div>
-
   <div class="card" id="modelCard" style="display:none">
     <h3>Model - Customer / Retail</h3>
     <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter.</p>
@@ -120,47 +114,45 @@
     <div id="modelDetail" style="margin-top:16px"></div>
   </div>
 </div>
-
 <script>
-// DATA DARI KODE BAPAK KIRIM BARUSAN - SAMA PERSIS
-const ITEM_MASTER = {
-  'PLA-00001':{desc:'SD425027 Assembled PCB', uom:'PCE', area:'FINISH GOOD', rack:'Rack C - FINISH GOOD'},
-  'PLA-000059':{desc:'SL#19004 Plastic Cage House', uom:'PCE', area:'MATERIAL', rack:'Rack A - MATERIAL'},
-  'PLA-000060':{desc:'SL#19005 Top Hat', uom:'PCE', area:'MATERIAL', rack:'Rack A - MATERIAL'},
-  'ACC-270001':{desc:'Screw KA 3*12 mm Plated Zinc', uom:'PCE', area:'MATERIAL', rack:'Rack B - MATERIAL'},
-  'INJ-00001':{desc:'Injection Mold - Cage Body', uom:'PCE', area:'INJECTION', rack:'Rack INJ - INJECTION'},
-  'FG-000101':{desc:'Finish Good - Cage Set', uom:'SET', area:'FINISH GOOD', rack:'Rack C - FINISH GOOD'},
-  'CHM-000011':{desc:'Chemical Coating 5L', uom:'LTR', area:'CHEMICAL', rack:'Rack D - CHEMICAL'},
-  'CRT-000001':{desc:'Critical Part - Motor', uom:'PCE', area:'CRITICAL', rack:'Rack E - CRITICAL'},
-};
-const RACK_MAP = {
-  'INJECTION':['Rack INJ - INJECTION (40)','Rack INJ-2 - INJECTION (30)'],
-  'MATERIAL':['Rack A - MATERIAL (264)','Rack B - MATERIAL (120)'],
-  'FINISH GOOD':['Rack C - FINISH GOOD (180)','Rack F - FINISH GOOD (90)'],
-  'CHEMICAL':['Rack D - CHEMICAL (50)'],
-  'CRITICAL':['Rack E - CRITICAL (25)'],
-};
-let DATA = [
-  {area:'FINISH GOOD', rack:'Rack C', code:'A0112', item:'PLA-00001', desc:'SD425027 Assembled PCB', uom:'PCE', qty:6690, cat:'Finish Good', model:'WALMART'},
-  {area:'MATERIAL', rack:'Rack A', code:'A0111', item:'PLA-000059', desc:'SL#19004 Plastic Cage House', uom:'PCE', qty:250, cat:'Material', model:'AT HOME'},
-  {area:'INJECTION', rack:'Rack INJ', code:'INJ-01', item:'INJ-00001', desc:'Injection Mold - Cage Body', uom:'PCE', qty:80, cat:'Injection', model:'WALMART'},
-  {area:'MATERIAL', rack:'Rack B', code:'B0201', item:'ACC-270001', desc:'Screw KA 3*12 mm Plated Zinc', uom:'PCE', qty:1200, cat:'Material', model:"BJ'S"},
-  {area:'FINISH GOOD', rack:'Rack C', code:'C0301', item:'FG-000101', desc:'Finish Good - Cage Set', uom:'SET', qty:45, cat:'Finish Good', model:'HSN'},
-  {area:'CHEMICAL', rack:'Rack D', code:'D0101', item:'CHM-000011', desc:'Chemical Coating 5L', uom:'LTR', qty:12, cat:'Chemical', model:'LOWES'},
-  {area:'CRITICAL', rack:'Rack E', code:'E0101', item:'CRT-000001', desc:'Critical Part - Motor', uom:'PCE', qty:3, cat:'Critical', model:'QVC'},
-];
+// === GANTI 2 INI DARI SUPABASE BAPAK ===
+const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// MASTER dari Supabase, bukan hardcode lagi
+let ITEM_MASTER = {};
+let DATA = [];
 let MODELS = ["AT HOME","BJ'S","HSN","LOWES","QVC","SAM'S","WALMART"];
-let TOTAL_IN = 28977, TOTAL_OUT = 12450;
+let TOTAL_IN = 0, TOTAL_OUT = 0;
 let currentCat='All', currentQ='', currentModel='';
+const RACK_MAP = {
+  'INJECTION':['Rack INJ - INJECTION','Rack INJ-2 - INJECTION'],
+  'MATERIAL':['Rack A - MATERIAL','Rack B - MATERIAL'],
+  'FINISH GOOD':['Rack C - FINISH GOOD','Rack F - FINISH GOOD'],
+  'CHEMICAL':['Rack D - CHEMICAL'],
+  'CRITICAL':['Rack E - CRITICAL'],
+};
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
 function onAreaChange(){
   let area = document.getElementById('inArea').value;
   let racks = RACK_MAP[area] || [];
   document.getElementById('inRack').innerHTML = racks.map(r=>`<option>${r}</option>`).join('');
   document.getElementById('inKodeRak').value='';
-  document.getElementById('inKodeRak').focus();
 }
-// LINGKARAN HD BIRU-HIJAU
+async function loadFromSupabase(){
+  // 1. Ambil master 2295 item
+  let {data:master} = await supabase.from('item_master').select('*').limit(5000);
+  if(master) master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom, area:'MATERIAL', rack:''}; });
+  // 2. Ambil stok
+  let {data:stok} = await supabase.from('stock').select('*').order('created_at',{ascending:false}).limit(500);
+  if(stok) DATA = stok.map(s=>({area:s.area, rack:s.rack, code:s.kode_rak, item:s.item_code, desc:s.item_desc, uom:s.uom, qty:Number(s.qty), cat:s.category||'Material', model:s.model||'WALMART'}));
+  // 3. Ambil total IN/OUT buat lingkaran
+  let {data:trx} = await supabase.from('stock_transaksi').select('jenis,qty');
+  if(trx){ TOTAL_IN = trx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0); TOTAL_OUT = trx.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0); }
+  document.getElementById('msg').innerText = `Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok. Siap input.`;
+  document.getElementById('msg').style.color='#166534';
+  render();
+}
 function donutHD(pct, size){
   size = size || 150;
   let r=62, c=2*Math.PI*r, off=c*(1-pct/100);
@@ -194,11 +186,12 @@ function renderProgress(){
   let mains = [
     {pct:pIn, label:'Pemasukan', sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk dari total ${total.toLocaleString('id-ID')} transaksi.`},
     {pct:pOut, label:'Pengeluaran', sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar untuk produksi / kirim.`},
-    {pct:pStok, label:'Sisa Stok', sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih di gudang (${pStok}% dari masuk).`},
+    {pct:pStok, label:'Sisa Stok', sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih di gudang.`},
   ];
   document.getElementById('mainCircles').innerHTML = mains.map(m=>`<div class="hd-card">${donutHD(m.pct,150)}<div class="hd-label">${m.label}</div><div class="hd-sub">${m.sub}</div></div>`).join('');
-  let cats = [{name:'Injection',in:3200,out:1100},{name:'Material',in:18500,out:8200},{name:'Finish Good',in:6200,out:2900},{name:'Chemical',in:2100,out:650},{name:'Critical',in:2177,out:700}];
-  document.getElementById('catCircles').innerHTML = cats.map(c=>{ let t=c.in+c.out; let pi=Math.round(c.in/t*100); return `<div class="hd-card" style="padding:16px 10px">${donutHD(pi,110)}<div class="hd-label" style="font-size:13px">${c.name}</div><div class="hd-sub">IN ${c.in.toLocaleString('id-ID')} • OUT ${c.out.toLocaleString('id-ID')}</div></div>`; }).join('');
+  // Per kategori dihitung dari DATA asli
+  let cats = ['Injection','Material','Finish Good','Chemical','Critical'];
+  document.getElementById('catCircles').innerHTML = cats.map(name=>{ let rows = DATA.filter(d=>d.cat===name); let q = rows.reduce((a,d)=>a+d.qty,0); let tot = DATA.reduce((a,d)=>a+d.qty,0)||1; let pi = Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px">${donutHD(pi,110)}<div class="hd-label" style="font-size:13px">${name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
 }
 function renderModel(){
   document.getElementById('modelGrid').innerHTML = MODELS.map(m=>{ let count = DATA.filter(d=>d.model===m).length; let qty = DATA.filter(d=>d.model===m).reduce((s,d)=>s+d.qty,0); return `<div class="model-card" onclick="filterModel('${m}')"><div style="font-weight:800;font-size:16px">${m}</div><div style="font-size:12px;color:#666;margin-top:4px">${count} item • ${qty.toLocaleString('id-ID')} PCE</div><div style="font-size:12px;color:#2563eb;font-weight:700;margin-top:6px">Lihat →</div></div>`; }).join('');
@@ -208,48 +201,38 @@ function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(el && el.parentElement.classList.contains('tabs')) el.classList.add('active');
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active', a.dataset.cat===cat));
   let areaMap = {'Injection':'INJECTION','Material':'MATERIAL','Finish Good':'FINISH GOOD','Chemical':'CHEMICAL','Critical':'CRITICAL'};
-  if(areaMap[cat]){
-    document.getElementById('inArea').value = areaMap[cat];
-    onAreaChange();
-    document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${areaMap[cat]}, RACK sudah difilter. Tinggal ketik KODE RAK manual, ketik ITEM CODE, isi QTY.`;
-    document.getElementById('msg').innerText = `Mode ${cat} - AREA ${areaMap[cat]} sudah auto keisi.`;
-    document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value='';
-  }
+  if(areaMap[cat]){ document.getElementById('inArea').value = areaMap[cat]; onAreaChange(); document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${areaMap[cat]}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; }
   render();
 }
 function doSearch(v){ currentQ=v; if(currentCat==='Progress'||currentCat==='Model') currentCat='All'; render(); }
 function autoFill(code){
   code = code.trim().toUpperCase();
   let m = ITEM_MASTER[code];
-  if(m){
-    document.getElementById('inDesc').value = m.desc;
-    document.getElementById('inUom').value = m.uom;
-    document.getElementById('inArea').value = m.area;
-    onAreaChange();
-    let sel = document.getElementById('inRack');
-    for(let o of sel.options){ if(o.text.includes(m.rack.split(' - ')[1])) sel.value=o.text; }
-    document.getElementById('msg').innerText = `Item ${code} ketemu: ${m.desc} - tinggal ketik KODE RAK + QTY.`;
-    document.getElementById('msg').style.color='#166534';
-    document.getElementById('inKodeRak').focus();
+  if(m){ document.getElementById('inDesc').value = m.desc; document.getElementById('inUom').value = m.uom; document.getElementById('msg').innerText = `Item ${code} ketemu di Supabase: ${m.desc}`; document.getElementById('msg').style.color='#166534'; }
+}
+async function stockIn(){ await doStock('IN'); }
+async function stockOut(){ await doStock('OUT'); }
+async function doStock(jenis){
+  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value.trim().toUpperCase(); const rak=document.getElementById('inKodeRak').value;
+  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
+  document.getElementById('msg').innerText='Menyimpan ke Supabase...';
+  // 1. Catat transaksi
+  await supabase.from('stock_transaksi').insert([{item_code:item, kode_rak:rak, jenis:jenis, qty:qty}]);
+  // 2. Update / tambah stok
+  let {data:ada} = await supabase.from('stock').select('*').eq('item_code',item).eq('kode_rak',rak).maybeSingle();
+  if(ada){
+    let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
+    await supabase.from('stock').update({qty:newQty}).eq('id',ada.id);
+  } else {
+    await supabase.from('stock').insert([{area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, kode_rak:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:currentCat==='All'?'Material':currentCat, model:'WALMART'}]);
   }
-}
-function stockIn(){
-  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value;
-  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
-  TOTAL_IN+=qty; document.getElementById('msg').innerText=`Berhasil IN ${qty} ${item} ke ${rak}`; document.getElementById('msg').style.color='#166534';
-  let row = DATA.find(d=>d.item===item && d.code===rak); if(row) row.qty+=qty; else DATA.unshift({area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code:rak, item:item, desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value, qty:qty, cat:currentCat==='All'?'Material':currentCat, model:'WALMART'});
-  render();
-}
-function stockOut(){
-  const qty=Number(document.getElementById('inQty').value||0); const item=document.getElementById('inItemCode').value; const rak=document.getElementById('inKodeRak').value;
-  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
-  TOTAL_OUT+=qty; document.getElementById('msg').innerText=`Berhasil OUT ${qty} ${item} dari ${rak}`; document.getElementById('msg').style.color='#991b1b';
-  let row = DATA.find(d=>d.item===item); if(row) row.qty=Math.max(0,row.qty-qty); render();
+  document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} - tersimpan di Supabase`;
+  document.getElementById('msg').style.color='#166534';
+  loadFromSupabase();
 }
 onAreaChange();
-render();
+loadFromSupabase();
 </script>
 </body>
 </html>
