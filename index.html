@@ -116,11 +116,23 @@
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
-// --- Pakai fetch langsung, tanpa supabase-js ---
+// --- Pakai fetch langsung, tanpa supabase-js, + pagination 1000-1000 ---
 async function supaGet(table, query){
-  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
-  if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
-  return await res.json();
+  let all = [];
+  let offset = 0;
+  while(true){
+    let q = (query||'').replace(/limit=\d+/g,'').replace(/offset=\d+/g,'').replace(/^&|&$/g,'');
+    let sep = q ? '&' : '';
+    let url = SUPABASE_URL + "/rest/v1/" + table + "?" + q + sep + "limit=1000&offset=" + offset;
+    let res = await fetch(url, {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
+    if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
+    let batch = await res.json();
+    all = all.concat(batch);
+    if(batch.length < 1000) break;
+    offset += 1000;
+    if(offset > 20000) break;
+  }
+  return all;
 }
 async function supaPost(table, body){
   let res = await fetch(SUPABASE_URL + "/rest/v1/" + table, {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", Prefer:"return=representation"}, body:JSON.stringify(body)});
@@ -163,13 +175,13 @@ function onRackChange(){
 async function loadFromSupabase(){
   try{
     document.getElementById('msg').innerText = 'Menghubungkan ke Supabase... (fetch)';
-    RACKS_DB = await supaGet('racks','select=*&limit=5000');
+    RACKS_DB = await supaGet('racks','select=*');
     onAreaChange();
-    let master = await supaGet('item_master','select=*&limit=5000');
+    let master = await supaGet('item_master','select=*');
     master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
-    let stok = await supaGet('stock','select=*&order=created_at.desc&limit=500');
+    let stok = await supaGet('stock','select=*&order=created_at.desc');
     DATA = stok.map(s=>({area:s.area, rack:s.rack, code:s.code_rack, item:s.item_code, desc:s.item_desc, uom:s.uom, qty:Number(s.qty), cat:s.category||'Material', model:s.model||'WALMART'}));
-    let trx = await supaGet('stock_transaksi','select=jenis,qty&limit=5000');
+    let trx = await supaGet('stock_transaksi','select=jenis,qty');
     TOTAL_IN = trx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
     TOTAL_OUT = trx.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
     document.getElementById('msg').innerText = `Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
@@ -255,7 +267,7 @@ async function doStock(jenis){
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
     await supaPost('stock_transaksi', {item_code:item, code_rack:rak, jenis:jenis, qty:qty});
-    let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak)+'&limit=1');
+    let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada = adaArr[0];
     if(ada){
       let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
