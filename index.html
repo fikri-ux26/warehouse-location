@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WAREHOUSE LOCATION</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
   body{background:#f8f9fb;color:#1a1a2e}
@@ -117,7 +116,23 @@
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// --- Pakai fetch langsung, tanpa supabase-js ---
+async function supaGet(table, query){
+  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
+  if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
+  return await res.json();
+}
+async function supaPost(table, body){
+  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table, {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", Prefer:"return=representation"}, body:JSON.stringify(body)});
+  if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
+  return await res.json();
+}
+async function supaPatch(table, query, body){
+  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {method:"PATCH", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", Prefer:"return=representation"}, body:JSON.stringify(body)});
+  if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
+  return await res.json();
+}
+
 let ITEM_MASTER = {};
 let DATA = [];
 let RACKS_DB = [];
@@ -147,19 +162,16 @@ function onRackChange(){
 
 async function loadFromSupabase(){
   try{
-    let {data:racks, error:errRack} = await supabase.from('racks').select('*').limit(5000);
-    if(errRack) throw errRack;
-    if(racks) RACKS_DB = racks;
+    document.getElementById('msg').innerText = 'Menghubungkan ke Supabase... (fetch)';
+    RACKS_DB = await supaGet('racks','select=*&limit=5000');
     onAreaChange();
-
-    let {data:master} = await supabase.from('item_master').select('*').limit(5000);
-    if(master) master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
-
-    let {data:stok} = await supabase.from('stock').select('*').order('created_at',{ascending:false}).limit(500);
-    if(stok) DATA = stok.map(s=>({area:s.area, rack:s.rack, code:s.code_rack, item:s.item_code, desc:s.item_desc, uom:s.uom, qty:Number(s.qty), cat:s.category||'Material', model:s.model||'WALMART'}));
-
-    let {data:trx} = await supabase.from('stock_transaksi').select('jenis,qty');
-    if(trx){ TOTAL_IN = trx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0); TOTAL_OUT = trx.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0); }
+    let master = await supaGet('item_master','select=*&limit=5000');
+    master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
+    let stok = await supaGet('stock','select=*&order=created_at.desc&limit=500');
+    DATA = stok.map(s=>({area:s.area, rack:s.rack, code:s.code_rack, item:s.item_code, desc:s.item_desc, uom:s.uom, qty:Number(s.qty), cat:s.category||'Material', model:s.model||'WALMART'}));
+    let trx = await supaGet('stock_transaksi','select=jenis,qty&limit=5000');
+    TOTAL_IN = trx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
+    TOTAL_OUT = trx.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
     document.getElementById('msg').innerText = `Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
     document.getElementById('msg').style.color='#166534';
   }catch(e){
@@ -241,19 +253,23 @@ async function doStock(jenis){
   const rak=document.getElementById('inKodeRak').value.trim().toUpperCase();
   if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
-  let {error:err1} = await supabase.from('stock_transaksi').insert([{item_code:item, code_rack:rak, jenis:jenis, qty:qty}]);
-  if(err1){ document.getElementById('msg').innerText='Gagal simpan transaksi: '+err1.message; document.getElementById('msg').style.color='#991b1b'; return; }
-  let {data:ada} = await supabase.from('stock').select('*').eq('item_code',item).eq('code_rack',rak).maybeSingle();
-  if(ada){
-    let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
-    await supabase.from('stock').update({qty:newQty}).eq('id',ada.id);
-  } else {
-    let {error:err2} = await supabase.from('stock').insert([{area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:currentCat==='All'?'Material':currentCat, model:'WALMART'}]);
-    if(err2){ document.getElementById('msg').innerText='Gagal simpan stok: '+err2.message; document.getElementById('msg').style.color='#991b1b'; return; }
+  try{
+    await supaPost('stock_transaksi', {item_code:item, code_rack:rak, jenis:jenis, qty:qty});
+    let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak)+'&limit=1');
+    let ada = adaArr[0];
+    if(ada){
+      let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
+      await supaPatch('stock','id=eq.'+ada.id, {qty:newQty});
+    } else {
+      await supaPost('stock', {area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:currentCat==='All'?'Material':currentCat, model:'WALMART'});
+    }
+    document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} - tersimpan di Supabase`;
+    document.getElementById('msg').style.color='#166534';
+    loadFromSupabase();
+  }catch(e){
+    document.getElementById('msg').innerText='Gagal simpan: '+e.message;
+    document.getElementById('msg').style.color='#991b1b';
   }
-  document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} - tersimpan di Supabase`;
-  document.getElementById('msg').style.color='#166534';
-  loadFromSupabase();
 }
 loadFromSupabase();
 </script>
