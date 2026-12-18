@@ -67,9 +67,9 @@
   <p id="heroSub">Klik kategori → AREA & RACK auto → KODE RAK ketik → ITEM CODE ketik → Deskripsi auto dari Supabase → QTY → STOCK IN / OUT</p>
   <div class="hero-box">
     <div class="one-row">
-      <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>RAW MATERIAL</option><option>RAW MATERIAL (2)</option><option>INJECTION</option><option>MATERIAL</option><option>FINISH GOOD</option><option>CHEMICAL</option><option>CRITICAL</option></select></div>
+      <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>MATERIAL</option></select></div>
       <div><label>RACK</label><select id="inRack" onchange="onRackChange()"></select></div>
-      <div><label>KODE RAK</label><input id="inKodeRak" placeholder="Ketik: A0112"></div>
+      <div><label>KODE RAK</label><input id="inKodeRak" placeholder="Ketik: A0111"></div>
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
@@ -129,16 +129,20 @@ function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Mate
 
 function onAreaChange(){
   let area = document.getElementById('inArea').value;
-  let list = RACKS_DB.filter(r => (r.area_group||'').toUpperCase() === area.toUpperCase());
+  let areas = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))];
+  if(areas.length>0){
+    let cur = area;
+    document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===cur?'selected':''}>${a}</option>`).join('');
+    area = document.getElementById('inArea').value;
+  }
+  let list = RACKS_DB.filter(r => (r.area_group||'') === area);
   if(list.length===0) list = RACKS_DB;
-  document.getElementById('inRack').innerHTML = list.map(r=>`<option value="${r.rack_name}">${r.rack_name} (${r.code_rack})</option>`).join('');
+  document.getElementById('inRack').innerHTML = list.map(r=>`<option value="${r.code_rack}">${r.code_rack} - ${r.rack_name}</option>`).join('');
   if(list.length>0) onRackChange(); else document.getElementById('inKodeRak').value='';
 }
 function onRackChange(){
-  // Kalau pilih RACK, KODE RAK auto terisi dari data racks
-  let rackName = document.getElementById('inRack').value;
-  let found = RACKS_DB.find(r => r.rack_name === rackName);
-  if(found) document.getElementById('inKodeRak').value = found.code_rack;
+  let v = document.getElementById('inRack').value;
+  if(v) document.getElementById('inKodeRak').value = v;
 }
 
 async function loadFromSupabase(){
@@ -211,8 +215,16 @@ function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(el && el.parentElement.classList.contains('tabs')) el.classList.add('active');
-  let areaMap = {'Injection':'INJECTION','Material':'RAW MATERIAL','Finish Good':'FINISH GOOD','Chemical':'CHEMICAL','Critical':'CRITICAL'};
-  if(areaMap[cat]){ document.getElementById('inArea').value = areaMap[cat]; onAreaChange(); document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${areaMap[cat]}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; }
+  let areaMap = {'Injection':'INJECTION','Material':'MATERIAL','Finish Good':'FINISH GOOD','Chemical':'CHEMICAL','Critical':'CRITICAL'};
+  if(areaMap[cat]){
+    let sel = document.getElementById('inArea');
+    let want = areaMap[cat];
+    let has = [...sel.options].some(o=>o.value===want);
+    if(has) sel.value = want;
+    onAreaChange();
+    document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`;
+    document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value='';
+  }
   render();
 }
 function doSearch(v){ currentQ=v; if(currentCat==='Progress'||currentCat==='Model') currentCat='All'; render(); }
