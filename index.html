@@ -194,8 +194,8 @@ function hideError(){ document.getElementById('errorToast').style.display='none'
 window.addEventListener('error', function(e){ showError('Bug di web: ' + (e.message || 'tidak diketahui')); });
 window.addEventListener('unhandledrejection', function(e){ showError('Gagal simpan / ambil data: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
 function downloadCSV(filename, headers, rows){
-  let csv = headers.join(',') + '\n' + rows.map(r=> r.map(c=> '"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
-  let blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+let sep = ';';
+let csv = headers.join(sep) + '\n' + rows.map(r=> r.map(c=> '"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(sep)).join('\n');  let blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
   let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   document.getElementById('msg').innerText = 'Berhasil download Excel: ' + filename;
   document.getElementById('msg').style.color = '#166534';
