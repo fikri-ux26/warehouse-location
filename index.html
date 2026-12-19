@@ -63,11 +63,11 @@
 </header>
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p id="heroSub">AREA pilih → RACK pilih (semua 3014) → KODE RAK ketik bebas, contoh: CT-0001 → ITEM CODE ketik → Deskripsi auto → QTY → STOCK IN / OUT</p>
+  <p id="heroSub">AREA pilih → RACK ke-filter per AREA (Rack A, Rack B...) → KODE RAK ketik bebas, contoh: CT-0001 → ITEM CODE ketik → Deskripsi auto → QTY → STOCK IN / OUT</p>
   <div class="hero-box">
     <div class="one-row">
       <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>MATERIAL</option></select></div>
-      <div><label>RACK - Semua (Tidak Filter AREA)</label><select id="inRack" onchange="onRackChange()"></select></div>
+      <div><label>RACK - Filter per AREA</label><select id="inRack" onchange="onRackChange()"></select></div>
       <div><label>KODE RAK - Ketik Bebas</label><input id="inKodeRak" list="rackList" placeholder="Ketik: CT-0001" autocomplete="off"><datalist id="rackList"></datalist></div>
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
@@ -153,26 +153,36 @@ let currentCat='All', currentQ='', currentModel='';
 
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
 
-// RACK: tampil semua 3014, TIDAK difilter AREA lagi
-function buildRackList(){
-  document.getElementById('inRack').innerHTML = RACKS_DB.map(r=>`<option value="${r.code_rack}">${r.code_rack} - ${r.rack_name}</option>`).join('');
-  // KODE RAK: datalist buat saran ketik cepat, tapi tetap bebas ketik apa aja
-  document.getElementById('rackList').innerHTML = RACKS_DB.map(r=>`<option value="${r.code_rack}">`).join('');
-}
+// AREA ganti -> RACK di-filter jadi cuma nama rak di AREA itu aja (Rack A, Rack B, dst)
 function onAreaChange(){
-  // AREA ganti -> RACK TIDAK berubah / tidak ke-filter lagi. Hanya update list AREA-nya aja.
   let area = document.getElementById('inArea').value;
-  let areas = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))];
+  let areas = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))].sort();
   if(areas.length>0){
     document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===area?'selected':''}>${a}</option>`).join('');
+    area = document.getElementById('inArea').value;
   }
+  // Ambil nama rack unik di AREA ini aja
+  let inArea = RACKS_DB.filter(r => (r.area_group||'') === area);
+  if(inArea.length===0) inArea = RACKS_DB;
+  let rackNames = [...new Set(inArea.map(r=>r.rack_name).filter(Boolean))].sort();
+  document.getElementById('inRack').innerHTML = rackNames.map(n=>{
+    let count = inArea.filter(r=>r.rack_name===n).length;
+    return `<option value="${n}">${n} (${count} kode)</option>`;
+  }).join('');
+  onRackChange();
 }
-// Pilih RACK -> JANGAN nimpa KODE RAK kalau udah diketik. Cuma isi kalau KODE RAK masih kosong.
+// RACK ganti -> saran KODE RAK cuma dari RACK itu aja, tapi KODE RAK tetap bebas ketik
 function onRackChange(){
+  let area = document.getElementById('inArea').value;
+  let rackName = document.getElementById('inRack').value;
+  let list = RACKS_DB.filter(r => (r.area_group||'')===area && (r.rack_name||'')===rackName);
+  if(list.length===0) list = RACKS_DB.filter(r => (r.rack_name||'')===rackName);
+  if(list.length===0) list = RACKS_DB;
+  document.getElementById('rackList').innerHTML = list.map(r=>`<option value="${r.code_rack}">`).join('');
+  // Jangan nimpa KODE RAK kalau udah diketik
   let kodeInput = document.getElementById('inKodeRak');
-  let v = document.getElementById('inRack').value;
-  if(v && !kodeInput.value.trim()){
-    kodeInput.value = v;
+  if(!kodeInput.value.trim() && list.length>0){
+    // Biarkan kosong biar Bapak ketik sendiri, jangan auto-isi
   }
 }
 
@@ -180,7 +190,6 @@ async function loadFromSupabase(){
   try{
     document.getElementById('msg').innerText = 'Menghubungkan ke Supabase... (fetch)';
     RACKS_DB = await supaGet('racks','select=*');
-    buildRackList();
     onAreaChange();
     let master = await supaGet('item_master','select=*');
     master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
@@ -252,7 +261,7 @@ function setCat(el,cat){
     if(has) sel.value = want;
     onAreaChange();
     document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`;
-    document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value='';
+    document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value='';
   }
   render();
 }
@@ -272,7 +281,6 @@ async function doStock(jenis){
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
     await supaPost('stock_transaksi', {item_code:item, code_rack:rak, jenis:jenis, qty:qty});
-    // Cari nama rack dari KODE RAK yang diketik, bukan dari dropdown
     let found = RACKS_DB.find(r=> (r.code_rack||'').toUpperCase()===rak);
     let rackName = found ? found.rack_name : document.getElementById('inRack').value;
     let rackArea = found ? (found.area_group || document.getElementById('inArea').value) : document.getElementById('inArea').value;
