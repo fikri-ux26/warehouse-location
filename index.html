@@ -360,8 +360,31 @@ function setCat(el,cat){
   render();
 }
 function doSearch(v){ currentQ=v; render(); }
-function autoFill(code){ code=code.trim().toUpperCase(); let m=ITEM_MASTER[code]; if(m){ document.getElementById('inDesc').value=m.desc; document.getElementById('inUom').value=m.uom; document.getElementById('msg').innerText=`Item ${code} ketemu di Supabase: ${m.desc}`; document.getElementById('msg').style.color='#166534'; } }
-async function stockIn(){ await doStock('IN'); }
+function autoFill(code){
+  code = code.trim().toUpperCase();
+  let m = ITEM_MASTER[code];
+  if(m){
+    document.getElementById('inDesc').value = m.desc;
+    document.getElementById('inUom').value = m.uom;
+    document.getElementById('msg').innerText = `Item ${code} ketemu di Supabase: ${m.desc}`;
+    document.getElementById('msg').style.color = '#166534';
+    // AUTO MODEL + KODE MODEL dari deskripsi, contoh: "SL#24022 Plastic Top Hat" -> AT HOME + SL#24022
+    let match = m.desc.match(/(SL#\S+|MD#\S+|SD#\S+)/i);
+    if(match){
+      let kode = match[0].toUpperCase().replace(/[^A-Z0-9#\-]/g,'');
+      // Cari MODEL mana yang punya kode ini
+      for(let modelName in MODEL_CODES){
+        if(MODEL_CODES[modelName].includes(kode)){
+          document.getElementById('inModel').value = modelName;
+          onModelChange();
+          document.getElementById('inModelCode').value = kode;
+          document.getElementById('msg').innerText += ` | Auto Model: ${modelName} - ${kode}`;
+          break;
+        }
+      }
+    }
+  }
+}async function stockIn(){ await doStock('IN'); }
 async function stockOut(){ await doStock('OUT'); }
 async function doStock(jenis){
   const qty=Number(document.getElementById('inQty').value||0);
