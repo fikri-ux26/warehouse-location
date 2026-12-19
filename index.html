@@ -7,7 +7,6 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
   body{background:#f8f9fb;color:#1a1a2e;display:flex;min-height:100vh}
-  /* SIDEBAR PUTIH + AKTIF GRADASI HIJAU-BIRU */
   aside{width:230px;flex-shrink:0;background:#fff;color:#222;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid #eef2f7}
   aside .logo{font-weight:900;font-size:19px;line-height:1.1;padding:4px 8px 16px;color:#0f2040}
   aside .logo span{background:linear-gradient(90deg,#2563eb,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
@@ -179,6 +178,12 @@ const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
 const RESET_CODE = "WHReset27";
 const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
+// Biar AREA ga dobel: CHEMICAL (DB) = Chemical (list) dianggap sama, tampil Title Case kayak sidebar
+function normArea(a){ return (a||'').trim().toLowerCase(); }
+function titleArea(a){
+  a = (a||'').trim().toLowerCase();
+  return a.split(' ').map(w=> w ? w[0].toUpperCase()+w.slice(1) : w).join(' ');
+}
 async function supaGet(table, query){
   let all = [];
   let offset = 0;
@@ -220,15 +225,16 @@ let TOTAL_IN = 0, TOTAL_OUT = 0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
 function onAreaChange(){
-  let area = document.getElementById('inArea').value;
-  let fromDb = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))];
+  let areaRaw = document.getElementById('inArea').value;
+  let fromDb = [...new Set(RACKS_DB.map(r=>titleArea(r.area_group)).filter(Boolean))];
   let areas = [...new Set([...AREA_LIST, ...fromDb])];
   areas.sort((a,b)=>{ let ia=AREA_LIST.indexOf(a), ib=AREA_LIST.indexOf(b); if(ia===-1&&ib===-1) return a.localeCompare(b); if(ia===-1) return 1; if(ib===-1) return -1; return ia-ib; });
   if(areas.length>0){
-    document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===area?'selected':''}>${a}</option>`).join('');
-    area = document.getElementById('inArea').value;
+    let cur = titleArea(areaRaw);
+    document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===cur?'selected':''}>${a}</option>`).join('');
+    areaRaw = document.getElementById('inArea').value;
   }
-  let inArea = RACKS_DB.filter(r => (r.area_group||'') === area);
+  let inArea = RACKS_DB.filter(r => normArea(r.area_group) === normArea(areaRaw));
   let rackNames = [...new Set((inArea.length?inArea:RACKS_DB).map(r=>r.rack_name).filter(Boolean))].sort();
   document.getElementById('inRack').innerHTML = rackNames.map(n=>{
     let count = inArea.length ? inArea.filter(r=>r.rack_name===n).length : RACKS_DB.filter(r=>r.rack_name===n).length;
@@ -239,7 +245,7 @@ function onAreaChange(){
 function onRackChange(){
   let area = document.getElementById('inArea').value;
   let rackName = document.getElementById('inRack').value;
-  let list = RACKS_DB.filter(r => (r.area_group||'')===area && (r.rack_name||'')===rackName);
+  let list = RACKS_DB.filter(r => normArea(r.area_group)===normArea(area) && (r.rack_name||'')===rackName);
   if(list.length===0) list = RACKS_DB.filter(r => (r.rack_name||'')===rackName);
   if(list.length===0) list = RACKS_DB;
   document.getElementById('rackList').innerHTML = list.map(r=>`<option value="${r.code_rack}">`).join('');
@@ -515,7 +521,7 @@ async function doStock(jenis){
     await supaPost('stock_transaksi', {item_code:item, code_rack:rak, jenis:jenis, qty:qty});
     let found = RACKS_DB.find(r=> (r.code_rack||'').toUpperCase()===rak);
     let rackName = found ? found.rack_name : document.getElementById('inRack').value;
-    let rackArea = found ? (found.area_group || document.getElementById('inArea').value) : document.getElementById('inArea').value;
+    let rackArea = found ? (titleArea(found.area_group) || document.getElementById('inArea').value) : document.getElementById('inArea').value;
     let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada = adaArr[0];
     if(ada){
