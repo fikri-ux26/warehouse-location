@@ -21,7 +21,9 @@
   header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.06)}
   .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;flex:1;max-width:480px}
   .search-top input{border:none;outline:none;background:transparent;width:100%;font-size:13px;margin-left:8px}
-  .btn-login{border:1px solid #222;border-radius:8px;padding:8px 16px;border-radius:8px;background:#fff;font-weight:700;cursor:pointer}
+  .btn-login{border:1px solid #222;border-radius:8px;padding:8px 16px;background:#fff;font-weight:700;cursor:pointer}
+  .btn-export{background:#16a34a;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px}
+  .btn-export:hover{background:#15803d}
   .hero{margin:20px 24px 0;border-radius:22px;padding:28px 18px 26px;text-align:center;background:linear-gradient(115deg,#1e3a8a 0%,#2563eb 28%,#06b6d4 55%,#10b981 78%,#22c55e 100%);color:#fff}
   .hero h1{font-size:30px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
@@ -59,6 +61,7 @@
 </style>
 </head>
 <body>
+<div id="errorToast" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:700;max-width:92%;box-shadow:0 10px 30px rgba(0,0,0,.25)">⚠️ <span id="errorToastText"></span> <button onclick="hideError()" style="margin-left:10px;background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:800">Tutup</button></div>
 <aside>
   <div class="logo">WAREHOUSE<br><span>LOCATION</span></div>
   <div class="cap">MENU</div>
@@ -91,7 +94,7 @@
 </header>
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p id="heroSub">Pilih MODEL dulu → KODE MODEL ke-filter otomatis → AREA → RACK → KODE RAK → ITEM CODE → QTY → STOCK IN / OUT. Model auto ke-save di stok + transaksi + backup Sheet.</p>
+  <p id="heroSub">Ketik ITEM CODE → Deskripsi + MODEL + KODE MODEL auto → AREA → RACK → KODE RAK → QTY → STOCK IN / OUT. Model auto ke-save di stok + transaksi + backup Sheet.</p>
   <div class="hero-box">
     <div class="one-row">
       <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>Material</option></select></div>
@@ -118,7 +121,7 @@
     <div class="master-mode"><button id="modeAddBtn" class="active" onclick="setMasterMode('add')">+ Tambah Master</button><button id="modeDelBtn" onclick="setMasterMode('delete')">🗑 Hapus Master</button></div>
     <div class="master-row">
       <div><span class="form-label">ITEM CODE</span><input class="master-input" id="mCode" placeholder="Contoh: RAW-000999" oninput="autoFillMaster(this.value)"></div>
-      <div><span class="form-label">ITEM DESCRIPTION</span><input class="master-input" id="mDesc" placeholder="Contoh: PLASTIC RESIN PP"></div>
+      <div><span class="form-label">ITEM DESCRIPTION</span><input class="master-input" id="mDesc" placeholder="Contoh: SL#24022 PLASTIC RESIN PP"></div>
       <div><span class="form-label">UOM</span><input class="master-input" id="mUom" placeholder="PCE" value="PCE"></div>
       <button id="masterActionBtn" onclick="doMasterAction()" style="background:#111;color:#fff;border:none;padding:0 18px;height:44px;border-radius:8px;font-weight:800;cursor:pointer;white-space:nowrap">+ TAMBAH MASTER</button>
     </div>
@@ -126,6 +129,7 @@
     <div style="margin-top:16px;overflow:auto;max-height:320px"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table></div>
   </div>
   <div class="card" id="tableCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:13px;color:#666">Stok saat ini. Klik tombol hijau untuk download Excel.</span><button class="btn-export" onclick="exportStockExcel()">⬇ Export Stok Excel</button></div>
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
@@ -135,6 +139,7 @@
       <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
       <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
       <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
+      <button class="btn-export" onclick="exportTrxExcel()">⬇ Export Transaksi Excel</button>
       <span id="histCount" style="font-size:13px;color:#666"></span>
     </div>
     <table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>ITEM CODE</th><th>KODE RAK</th><th>MODEL</th><th>QTY</th><th>AKSI</th></tr></thead><tbody id="historyTbody"></tbody></table>
@@ -184,6 +189,34 @@ const MODEL_CODES = {
   "BJ'S": ["SL#26032"],
   "WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"]
 };
+function showError(pesan){ document.getElementById('errorToastText').innerText = pesan; document.getElementById('errorToast').style.display = 'block'; let msg=document.getElementById('msg'); if(msg){ msg.innerText='⚠️ ERROR: '+pesan; msg.style.color='#991b1b'; } }
+function hideError(){ document.getElementById('errorToast').style.display='none'; }
+window.addEventListener('error', function(e){ showError('Bug di web: ' + (e.message || 'tidak diketahui')); });
+window.addEventListener('unhandledrejection', function(e){ showError('Gagal simpan / ambil data: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
+function downloadCSV(filename, headers, rows){
+  let csv = headers.join(',') + '\n' + rows.map(r=> r.map(c=> '"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  let blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+  let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  document.getElementById('msg').innerText = 'Berhasil download Excel: ' + filename;
+  document.getElementById('msg').style.color = '#166534';
+}
+function exportStockExcel(){
+  let headers = ['AREA','RACK','KODE RAK','ITEM CODE','ITEM DESCRIPTION','UOM','QTY','CATEGORY','MODEL'];
+  let rows = DATA.map(d=> [d.area,d.rack,d.code,d.item,d.desc,d.uom,d.qty,d.cat,d.model||'']);
+  let t = new Date().toISOString().slice(0,10);
+  downloadCSV('Stok_Warehouse_'+t+'.csv', headers, rows);
+}
+function exportTrxExcel(){
+  let from=document.getElementById('histDateFrom').value; let to=document.getElementById('histDateTo').value;
+  let list=TRX_LIST.slice();
+  if(from) list=list.filter(t=>(t.created_at||'').slice(0,10)>=from);
+  if(to) list=list.filter(t=>(t.created_at||'').slice(0,10)<=to);
+  if(currentQ){ let q=currentQ.toLowerCase(); list=list.filter(t=>(t.item_code+' '+t.code_rack+' '+(t.model||'')).toLowerCase().includes(q)); }
+  let headers=['TANGGAL (WIB)','JENIS','ITEM CODE','KODE RAK','MODEL','QTY'];
+  let rows=list.map(t=>{ let d=t.created_at?new Date(t.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-'; return [d,t.jenis,t.item_code,t.code_rack,t.model||'',t.qty]; });
+  let t2=new Date().toISOString().slice(0,10);
+  downloadCSV('Transaksi_Warehouse_'+t2+'.csv', headers, rows);
+}
 function normArea(a){ return (a||'').trim().toLowerCase(); }
 function titleArea(a){ a=(a||'').trim().toLowerCase(); return a.split(' ').map(w=> w ? w[0].toUpperCase()+w.slice(1) : w).join(' '); }
 function baseModel(m){ return (m||'').split(' - ')[0].trim(); }
@@ -257,7 +290,7 @@ async function loadFromSupabase(){
     TOTAL_OUT=TRX_LIST.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
     document.getElementById('msg').innerText=`Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
     document.getElementById('msg').style.color='#166534'; renderMasterList();
-  }catch(e){ document.getElementById('msg').innerText='Gagal ke Supabase: '+e.message; document.getElementById('msg').style.color='#991b1b'; }
+  }catch(e){ showError('Gagal ke Supabase: '+e.message); }
   render();
 }
 function setMasterMode(mode){ masterMode=mode; document.getElementById('modeAddBtn').classList.toggle('active',mode==='add'); document.getElementById('modeDelBtn').classList.toggle('active',mode==='delete'); document.getElementById('masterActionBtn').innerText=mode==='add'?'+ TAMBAH MASTER':'🗑 HAPUS MASTER'; document.getElementById('masterMsg').innerText=mode==='add'?'':'Mode HAPUS: ketik ITEM CODE yang mau dihapus, lalu klik HAPUS MASTER.'; document.getElementById('masterMsg').style.color='#991b1b'; renderMasterList(); }
@@ -268,14 +301,14 @@ async function addMaster(){
   if(!code||!desc){ el.innerText='Isi dulu ITEM CODE dan ITEM DESCRIPTION!'; el.style.color='#991b1b'; return; }
   if(ITEM_MASTER[code]){ el.innerText=`${code} sudah ada di master!`; el.style.color='#991b1b'; return; }
   el.innerText='Menyimpan master...'; el.style.color='#166534';
-  try{ await supaPost('item_master',{item_code:code,item_name:desc,uom:uom}); ITEM_MASTER[code]={desc:desc,uom:uom}; el.innerText=`Berhasil tambah master ${code} - ${desc} (${uom})`; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ el.innerText='Gagal tambah master: '+e.message; el.style.color='#991b1b'; }
+  try{ await supaPost('item_master',{item_code:code,item_name:desc,uom:uom}); ITEM_MASTER[code]={desc:desc,uom:uom}; el.innerText=`Berhasil tambah master ${code} - ${desc} (${uom})`; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ showError('Gagal tambah master: '+e.message); }
 }
 async function deleteMaster(codeFromTable){
   let code=(codeFromTable||document.getElementById('mCode').value.trim()).toUpperCase(); let el=document.getElementById('masterMsg');
   if(!code){ el.innerText='Isi dulu ITEM CODE yang mau dihapus!'; el.style.color='#991b1b'; return; }
   if(!ITEM_MASTER[code]){ el.innerText=`${code} tidak ada di master!`; el.style.color='#991b1b'; return; }
   if(!confirm(`Hapus master ${code} - ${ITEM_MASTER[code].desc}?`)) return;
-  try{ await supaDelete('item_master','item_code=eq.'+encodeURIComponent(code)); delete ITEM_MASTER[code]; el.innerText=`Berhasil hapus master ${code}`; el.style.color='#166534'; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ el.innerText='Gagal hapus master: '+e.message; el.style.color='#991b1b'; }
+  try{ await supaDelete('item_master','item_code=eq.'+encodeURIComponent(code)); delete ITEM_MASTER[code]; el.innerText=`Berhasil hapus master ${code}`; el.style.color='#166534'; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ showError('Gagal hapus master: '+e.message); }
 }
 function renderMasterList(){ document.getElementById('masterCount').innerText=Object.keys(ITEM_MASTER).length; let rows=Object.entries(ITEM_MASTER).sort((a,b)=>a[0].localeCompare(b[0])); if(currentQ){ let q=currentQ.toLowerCase(); rows=rows.filter(([code,v])=>(code+' '+v.desc).toLowerCase().includes(q)); } document.getElementById('masterTbody').innerHTML=rows.map(([code,v])=>`<tr><td><b>${code}</b></td><td>${v.desc}</td><td>${v.uom}</td><td><button class="btn-del" onclick="deleteMaster('${code}')">Hapus</button></td></tr>`).join(''); }
 function renderHistory(){
@@ -288,7 +321,7 @@ function renderHistory(){
 }
 async function deleteTrx(id,jenis,item,rak,qty){
   if(!confirm(`Hapus transaksi ${jenis} ${qty} ${item} ke ${rak}?\nStok akan dibalikin otomatis.`)) return;
-  try{ document.getElementById('msg').innerText='Menghapus transaksi...'; await supaDelete('stock_transaksi','id=eq.'+id); let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak)); let ada=adaArr[0]; if(ada){ let newQty=jenis==='IN'?Math.max(0,Number(ada.qty)-Number(qty)):Number(ada.qty)+Number(qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty}); } document.getElementById('msg').innerText=`Transaksi ${jenis} ${qty} ${item} berhasil dihapus, stok dibalikin.`; document.getElementById('msg').style.color='#166534'; loadFromSupabase(); }catch(e){ document.getElementById('msg').innerText='Gagal hapus: '+e.message; document.getElementById('msg').style.color='#991b1b'; }
+  try{ document.getElementById('msg').innerText='Menghapus transaksi...'; await supaDelete('stock_transaksi','id=eq.'+id); let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak)); let ada=adaArr[0]; if(ada){ let newQty=jenis==='IN'?Math.max(0,Number(ada.qty)-Number(qty)):Number(ada.qty)+Number(qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty}); } document.getElementById('msg').innerText=`Transaksi ${jenis} ${qty} ${item} berhasil dihapus, stok dibalikin.`; document.getElementById('msg').style.color='#166534'; loadFromSupabase(); }catch(e){ showError('Gagal hapus: '+e.message); }
 }
 function openResetModal(){ document.getElementById('resetModal').style.display='flex'; document.getElementById('resetFrom').value=''; document.getElementById('resetTo').value=''; document.getElementById('resetCode').value=''; document.getElementById('resetAll').checked=false; document.getElementById('resetMsg').innerText=''; updateResetPreview(); }
 function closeResetModal(){ document.getElementById('resetModal').style.display='none'; }
@@ -311,7 +344,7 @@ async function doResetByDate(){
     for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_code+'|'+t.code_rack)===key); if(kena) await supaPatch('stock','id=eq.'+s.id,{qty:s.qty}); }
     msgEl.innerText=`Berhasil reset ${targets.length} transaksi.`; document.getElementById('msg').innerText=`Reset berhasil: ${targets.length} transaksi ${all?'semua tanggal':from+' s/d '+to} dihapus, stok dibalikin.`;
     setTimeout(()=>{ closeResetModal(); loadFromSupabase(); },800);
-  }catch(e){ msgEl.innerText='Gagal reset: '+e.message; msgEl.style.color='#991b1b'; }
+  }catch(e){ showError('Gagal reset: '+e.message); }
 }
 function donutHD(pct,size){ size=size||150; let r=62,c=2*Math.PI*r,off=c*(1-pct/100); let id='hd'+Math.floor(Math.random()*999999); return `<div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(37,99,235,.18))"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="url(#${id})" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="45%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#22c55e"/></linearGradient></defs></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div></div>`; }
 function render(){
@@ -361,30 +394,29 @@ function setCat(el,cat){
 }
 function doSearch(v){ currentQ=v; render(); }
 function autoFill(code){
-  code = code.trim().toUpperCase();
-  let m = ITEM_MASTER[code];
+  code=code.trim().toUpperCase();
+  let m=ITEM_MASTER[code];
   if(m){
-    document.getElementById('inDesc').value = m.desc;
-    document.getElementById('inUom').value = m.uom;
-    document.getElementById('msg').innerText = `Item ${code} ketemu di Supabase: ${m.desc}`;
-    document.getElementById('msg').style.color = '#166534';
-    // AUTO MODEL + KODE MODEL dari deskripsi, contoh: "SL#24022 Plastic Top Hat" -> AT HOME + SL#24022
-    let match = m.desc.match(/(SL#\S+|MD#\S+|SD#\S+)/i);
+    document.getElementById('inDesc').value=m.desc;
+    document.getElementById('inUom').value=m.uom;
+    document.getElementById('msg').innerText=`Item ${code} ketemu di Supabase: ${m.desc}`;
+    document.getElementById('msg').style.color='#166534';
+    let match=m.desc.match(/(SL#\S+|MD#\S+|SD#\S+)/i);
     if(match){
-      let kode = match[0].toUpperCase().replace(/[^A-Z0-9#\-]/g,'');
-      // Cari MODEL mana yang punya kode ini
+      let kode=match[0].toUpperCase().replace(/[^A-Z0-9#\-]/g,'');
       for(let modelName in MODEL_CODES){
         if(MODEL_CODES[modelName].includes(kode)){
-          document.getElementById('inModel').value = modelName;
+          document.getElementById('inModel').value=modelName;
           onModelChange();
-          document.getElementById('inModelCode').value = kode;
-          document.getElementById('msg').innerText += ` | Auto Model: ${modelName} - ${kode}`;
+          document.getElementById('inModelCode').value=kode;
+          document.getElementById('msg').innerText+=` | Auto Model: ${modelName} - ${kode}`;
           break;
         }
       }
     }
   }
-}async function stockIn(){ await doStock('IN'); }
+}
+async function stockIn(){ await doStock('IN'); }
 async function stockOut(){ await doStock('OUT'); }
 async function doStock(jenis){
   const qty=Number(document.getElementById('inQty').value||0);
@@ -393,10 +425,9 @@ async function doStock(jenis){
   const modelBase=document.getElementById('inModel').value;
   const modelCode=document.getElementById('inModelCode').value;
   const model=modelCode ? modelBase+' - '+modelCode : modelBase;
-  if(!item||!rak||!qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
+  if(!item||!rak||!qty){ showError('Isi dulu KODE RAK, ITEM CODE, dan QTY!'); return; }
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
-    // GABUNGAN: model ikut ke-save di transaksi juga, biar masuk backup Sheet
     await supaPost('stock_transaksi',{item_code:item,code_rack:rak,jenis:jenis,qty:qty,model:model});
     let found=RACKS_DB.find(r=>(r.code_rack||'').toUpperCase()===rak);
     let rackName=found?found.rack_name:document.getElementById('inRack').value;
@@ -407,7 +438,7 @@ async function doStock(jenis){
     else { await supaPost('stock',{area:rackArea,rack:rackName,code_rack:rak,item_code:item,item_desc:document.getElementById('inDesc').value,uom:document.getElementById('inUom').value||'PCE',qty:jenis==='IN'?qty:0,category:rackArea,model:model}); }
     document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - Model: ${model} - tersimpan di Supabase`;
     document.getElementById('msg').style.color='#166534'; loadFromSupabase();
-  }catch(e){ document.getElementById('msg').innerText='Gagal simpan: '+e.message; document.getElementById('msg').style.color='#991b1b'; }
+  }catch(e){ showError('Gagal simpan: '+e.message); }
 }
 onModelChange();
 loadFromSupabase();
