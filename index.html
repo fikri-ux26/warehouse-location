@@ -170,7 +170,6 @@
     <input type="date" id="resetTo">
     <label>KODE PERSETUJUAN (wajib)</label>
     <input type="password" id="resetCode" placeholder="Masukkan kode persetujuan">
-    <div style="font-size:12px;color:#888;margin-top:6px">Kode saat ini: <b>RESET123</b> - Bapak bisa ganti di kode program, cari <b>RESET_CODE</b></div>
     <div id="resetPreview" style="font-size:13px;font-weight:700;margin:12px 0;color:#0f2040">Pilih tanggal dulu...</div>
     <div id="resetMsg" style="font-size:13px;color:#991b1b;min-height:18px"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
@@ -183,7 +182,7 @@
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
-const RESET_CODE = "RESET123";
+const RESET_CODE = "WHReset27";
 const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
 async function supaGet(table, query){
   let all = [];
