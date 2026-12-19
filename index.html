@@ -62,11 +62,17 @@
 <aside>
   <div class="logo">WAREHOUSE<br><span>LOCATION</span></div>
   <div class="cap">MENU</div>
-  <a id="nav-Injection" onclick="setCat(this,'Injection')">Injection</a>
-  <a id="nav-Material" onclick="setCat(this,'Material')">Material</a>
-  <a id="nav-Finish Good" onclick="setCat(this,'Finish Good')">Finish Good</a>
+  <a id="nav-Assembly" onclick="setCat(this,'Assembly')">Assembly</a>
   <a id="nav-Chemical" onclick="setCat(this,'Chemical')">Chemical</a>
+  <a id="nav-Container" onclick="setCat(this,'Container')">Container</a>
   <a id="nav-Critical" onclick="setCat(this,'Critical')">Critical</a>
+  <a id="nav-Finish Good" onclick="setCat(this,'Finish Good')">Finish Good</a>
+  <a id="nav-Injection" onclick="setCat(this,'Injection')">Injection</a>
+  <a id="nav-Kanopi" onclick="setCat(this,'Kanopi')">Kanopi</a>
+  <a id="nav-Material" onclick="setCat(this,'Material')">Material</a>
+  <a id="nav-Packaging" onclick="setCat(this,'Packaging')">Packaging</a>
+  <a id="nav-Small Rack" onclick="setCat(this,'Small Rack')">Small Rack</a>
+  <a id="nav-Verifikasi" onclick="setCat(this,'Verifikasi')">Verifikasi</a>
   <a id="nav-Progress" onclick="setCat(this,'Progress')">Progress</a>
   <a id="nav-Model" onclick="setCat(this,'Model')">Model</a>
   <a id="nav-History" onclick="setCat(this,'History')">History</a>
@@ -89,7 +95,7 @@
   <p id="heroSub">AREA pilih → RACK ke-filter per AREA (Rack A, Rack B...) → KODE RAK ketik bebas, contoh: CT-0001 → ITEM CODE ketik → Deskripsi auto → QTY → STOCK IN / OUT</p>
   <div class="hero-box">
     <div class="one-row">
-      <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>MATERIAL</option></select></div>
+      <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>Material</option></select></div>
       <div><label>RACK - Filter per AREA</label><select id="inRack" onchange="onRackChange()"></select></div>
       <div><label>KODE RAK - Ketik Bebas</label><input id="inKodeRak" list="rackList" placeholder="Ketik: CT-0001" autocomplete="off"><datalist id="rackList"></datalist></div>
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
@@ -177,8 +183,8 @@
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
 const RESET_CODE = "WHReset27";
+// URUTAN SAMA: sidebar kiri = dropdown AREA
 const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
-// Biar AREA ga dobel: CHEMICAL (DB) = Chemical (list) dianggap sama, tampil Title Case kayak sidebar
 function normArea(a){ return (a||'').trim().toLowerCase(); }
 function titleArea(a){
   a = (a||'').trim().toLowerCase();
@@ -464,7 +470,7 @@ function render(){
   if(isModel){ document.getElementById('title').innerText='Model - AT HOME • BJ\'S • HSN • LOWES • QVC • SAM\'S • WALMART'; renderModel(); return; }
   if(isHistory){ document.getElementById('title').innerText='History - Transaksi STOCK IN / OUT'; renderHistory(); return; }
   if(isMaster){ document.getElementById('title').innerText='Master - Tambah / Hapus Item'; renderMasterList(); return; }
-  let f = DATA.filter(d => (currentCat==='All' || d.cat===currentCat));
+  let f = DATA.filter(d => (currentCat==='All' || normArea(d.cat)===normArea(currentCat) || normArea(d.area)===normArea(currentCat)));
   if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d => (d.code+' '+d.item+' '+d.desc).toLowerCase().includes(q)); }
   document.getElementById('title').innerText = currentCat==='All' ? 'All Location - Trending Material' : currentCat + ' - ' + f.length + ' item';
   document.getElementById('tbody').innerHTML = f.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
@@ -491,12 +497,11 @@ function renderModel(){
 function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
-  let areaMap = {'Injection':'Injection','Material':'Material','Finish Good':'Finish Good','Chemical':'Chemical','Critical':'Critical'};
-  if(areaMap[cat]){
+  // Semua AREA sekarang bisa diklik dari sidebar, AREA atas ikut berubah
+  if(AREA_LIST.includes(cat)){
     let sel = document.getElementById('inArea');
-    let want = areaMap[cat];
-    let has = [...sel.options].some(o=>o.value===want);
-    if(has) sel.value = want;
+    let has = [...sel.options].some(o=>o.value===cat);
+    if(has) sel.value = cat;
     onAreaChange();
     document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`;
     document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value='';
@@ -522,13 +527,14 @@ async function doStock(jenis){
     let found = RACKS_DB.find(r=> (r.code_rack||'').toUpperCase()===rak);
     let rackName = found ? found.rack_name : document.getElementById('inRack').value;
     let rackArea = found ? (titleArea(found.area_group) || document.getElementById('inArea').value) : document.getElementById('inArea').value;
+    // 1 KODE RAK bisa banyak ITEM CODE: cari yang ITEM + RAK-nya sama persis
     let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada = adaArr[0];
     if(ada){
       let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
       await supaPatch('stock','id=eq.'+ada.id, {qty:newQty});
     } else {
-      await supaPost('stock', {area:rackArea, rack:rackName, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:currentCat==='All'?'Material':currentCat, model:'WALMART'});
+      await supaPost('stock', {area:rackArea, rack:rackName, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:rackArea, model:'WALMART'});
     }
     document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - tersimpan di Supabase`;
     document.getElementById('msg').style.color='#166534';
