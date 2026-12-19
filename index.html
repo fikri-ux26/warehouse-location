@@ -21,15 +21,15 @@
   header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.06)}
   .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;flex:1;max-width:480px}
   .search-top input{border:none;outline:none;background:transparent;width:100%;font-size:13px;margin-left:8px}
-  .btn-login{border:1px solid #222;border-radius:8px;padding:8px 16px;background:#fff;font-weight:700;cursor:pointer}
+  .btn-login{border:1px solid #222;border-radius:8px;padding:8px 16px;border-radius:8px;background:#fff;font-weight:700;cursor:pointer}
   .hero{margin:20px 24px 0;border-radius:22px;padding:28px 18px 26px;text-align:center;background:linear-gradient(115deg,#1e3a8a 0%,#2563eb 28%,#06b6d4 55%,#10b981 78%,#22c55e 100%);color:#fff}
   .hero h1{font-size:30px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
-  .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
+  .hero-box{background:#fff;border-radius:14px;max-width:1180px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
   .hero-box label,.form-label{display:block;height:16px;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-box input,.hero-box select,.master-input{display:block;width:100%;height:44px;padding:0 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
   .hero-box input:focus,.hero-box select:focus,.master-input:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
-  .one-row{display:grid;grid-template-columns:1fr 1.1fr 0.9fr 1fr 1.4fr 0.55fr 0.8fr 0.6fr;gap:10px;align-items:start}
+  .one-row{display:grid;grid-template-columns:1fr 1fr 0.9fr 1fr 1.4fr 0.5fr 0.9fr 1fr 0.5fr;gap:10px;align-items:start}
   .wrap{padding:20px 24px 40px}
   .wrap h2{font-size:17px;margin-bottom:12px;font-weight:800;color:#0f2040}
   .card h3{font-size:16px;font-weight:800;color:#0f2040}
@@ -83,16 +83,15 @@
   <hr>
   <button class="btn-reset" onclick="openResetModal()">🗑 Reset Transaction</button>
 </aside>
-
 <main>
 <header>
   <div style="font-weight:900;font-size:18px;color:#0f2040">WAREHOUSE <span style="color:#2563eb">LOCATION</span></div>
-  <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi" oninput="doSearch(this.value)"></div>
+  <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi / SL# / MD#" oninput="doSearch(this.value)"></div>
   <button class="btn-login">Log in</button>
 </header>
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p id="heroSub">AREA pilih → RACK ke-filter per AREA (Rack A, Rack B...) → KODE RAK ketik bebas, contoh: CT-0001 → ITEM CODE ketik → Deskripsi auto → QTY → STOCK IN / OUT</p>
+  <p id="heroSub">Pilih MODEL dulu → KODE MODEL ke-filter otomatis → AREA → RACK → KODE RAK → ITEM CODE → QTY → STOCK IN / OUT. Model auto ke-save di stok + transaksi + backup Sheet.</p>
   <div class="hero-box">
     <div class="one-row">
       <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>Material</option></select></div>
@@ -101,7 +100,8 @@
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
-      <div><label>MODEL</label><select id="inModel"><option>WALMART</option><option>AT HOME</option><option>BJ'S</option><option>HSN</option><option>LOWES</option><option>QVC</option><option>SAM'S</option></select></div>
+      <div><label>MODEL</label><select id="inModel" onchange="onModelChange()"><option>QVC</option><option>LOWES</option><option>AT HOME</option><option>SAM'S</option><option>HSN</option><option>BJ'S</option><option selected>WALMART</option></select></div>
+      <div><label>KODE MODEL - SL# / MD# / SD#</label><select id="inModelCode"></select></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -115,10 +115,7 @@
   <h2 id="title">All Location - Trending Material</h2>
   <div class="card" id="masterCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 14px">Item yang ditambah di sini langsung bisa dipakai di ITEM CODE atas. Total master sekarang: <b id="masterCount">0</b></p>
-    <div class="master-mode">
-      <button id="modeAddBtn" class="active" onclick="setMasterMode('add')">+ Tambah Master</button>
-      <button id="modeDelBtn" onclick="setMasterMode('delete')">🗑 Hapus Master</button>
-    </div>
+    <div class="master-mode"><button id="modeAddBtn" class="active" onclick="setMasterMode('add')">+ Tambah Master</button><button id="modeDelBtn" onclick="setMasterMode('delete')">🗑 Hapus Master</button></div>
     <div class="master-row">
       <div><span class="form-label">ITEM CODE</span><input class="master-input" id="mCode" placeholder="Contoh: RAW-000999" oninput="autoFillMaster(this.value)"></div>
       <div><span class="form-label">ITEM DESCRIPTION</span><input class="master-input" id="mDesc" placeholder="Contoh: PLASTIC RESIN PP"></div>
@@ -126,51 +123,45 @@
       <button id="masterActionBtn" onclick="doMasterAction()" style="background:#111;color:#fff;border:none;padding:0 18px;height:44px;border-radius:8px;font-weight:800;cursor:pointer;white-space:nowrap">+ TAMBAH MASTER</button>
     </div>
     <div id="masterMsg" style="font-size:13px;margin-top:10px;color:#166534"></div>
-    <div style="margin-top:16px;overflow:auto;max-height:320px">
-      <table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table>
-    </div>
+    <div style="margin-top:16px;overflow:auto;max-height:320px"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table></div>
   </div>
   <div class="card" id="tableCard">
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
   <div class="card" id="historyCard" style="display:none">
-    <p style="font-size:13px;color:#666;margin:6px 0 12px">Kalau ada kesalahan input tanggal berapapun, klik <b>Hapus</b>. Stok otomatis dibalikin (IN dihapus = stok kurang, OUT dihapus = stok nambah lagi).</p>
+    <p style="font-size:13px;color:#666;margin:6px 0 12px">Kalau ada kesalahan input tanggal berapapun, klik <b>Hapus</b>. Stok otomatis dibalikin. Model udah ikut ke-save di transaksi ini.</p>
     <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
       <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
       <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
       <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
       <span id="histCount" style="font-size:13px;color:#666"></span>
     </div>
-    <table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>ITEM CODE</th><th>KODE RAK</th><th>QTY</th><th>AKSI</th></tr></thead><tbody id="historyTbody"></tbody></table>
+    <table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>ITEM CODE</th><th>KODE RAK</th><th>MODEL</th><th>QTY</th><th>AKSI</th></tr></thead><tbody id="historyTbody"></tbody></table>
     <div id="historyEmpty" style="padding:20px;text-align:center;color:#888;display:none">Belum ada transaksi.</div>
   </div>
   <div class="card" id="progressCard" style="display:none">
-    <p style="font-size:13px;color:#666;margin:6px 0 4px">Dihitung dari tabel stock_transaksi di Supabase, bukan angka contoh lagi.</p>
+    <p style="font-size:13px;color:#666;margin:6px 0 4px">Dihitung dari tabel stock_transaksi di Supabase.</p>
     <div class="hd-wrap" id="mainCircles"></div>
     <hr style="border:none;border-top:1px solid #eee;margin:4px 0 18px">
     <h3 style="margin-bottom:14px">Progress Per Kategori</h3>
     <div class="hd-wrap" id="catCircles" style="grid-template-columns:repeat(5,1fr)"></div>
   </div>
   <div class="card" id="modelCard" style="display:none">
-    <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter.</p>
+    <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter. Di dalamnya udah kepisah per KODE MODEL (SL# / MD# / SD#).</p>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="modelGrid"></div>
     <div id="modelDetail" style="margin-top:16px"></div>
   </div>
 </div>
 </main>
-
 <div class="modal-bg" id="resetModal">
   <div class="modal">
     <h3 style="color:#111">🗑 Reset Transaction</h3>
     <p style="font-size:13px;color:#666;margin:8px 0 4px;line-height:1.5">Hapus transaksi di rentang tanggal ini aja. Transaksi di luar tanggal ini <b>tidak</b> kehapus. Stok dibalikin otomatis.</p>
     <label><input type="checkbox" id="resetAll" onchange="toggleResetAll()" style="width:auto"> Reset SEMUA tanggal (tanpa pilih tanggal)</label>
-    <label>DARI TANGGAL</label>
-    <input type="date" id="resetFrom">
-    <label>SAMPAI TANGGAL</label>
-    <input type="date" id="resetTo">
-    <label>KODE PERSETUJUAN (wajib)</label>
-    <input type="password" id="resetCode" placeholder="Masukkan kode persetujuan">
+    <label>DARI TANGGAL</label><input type="date" id="resetFrom">
+    <label>SAMPAI TANGGAL</label><input type="date" id="resetTo">
+    <label>KODE PERSETUJUAN (wajib)</label><input type="password" id="resetCode" placeholder="Masukkan kode persetujuan">
     <div id="resetPreview" style="font-size:13px;font-weight:700;margin:12px 0;color:#0f2040">Pilih tanggal dulu...</div>
     <div id="resetMsg" style="font-size:13px;color:#991b1b;min-height:18px"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
@@ -179,370 +170,223 @@
     </div>
   </div>
 </div>
-
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
 const RESET_CODE = "WHReset27";
 const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
+const MODEL_CODES = {
+  "QVC": ["SL#26721"],
+  "LOWES": ["SD#25019","SL#23048","SL#24092","SL#25011"],
+  "AT HOME": ["SL#24022"],
+  "SAM'S": ["SL#25015","SL#25080","SL#25114","SL#26090"],
+  "HSN": ["SL#25834B"],
+  "BJ'S": ["SL#26032"],
+  "WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"]
+};
 function normArea(a){ return (a||'').trim().toLowerCase(); }
-function titleArea(a){
-  a = (a||'').trim().toLowerCase();
-  return a.split(' ').map(w=> w ? w[0].toUpperCase()+w.slice(1) : w).join(' ');
+function titleArea(a){ a=(a||'').trim().toLowerCase(); return a.split(' ').map(w=> w ? w[0].toUpperCase()+w.slice(1) : w).join(' '); }
+function baseModel(m){ return (m||'').split(' - ')[0].trim(); }
+function modelCodeOf(m){ let p=(m||'').split(' - '); return p.length>1 ? p.slice(1).join(' - ') : ''; }
+function onModelChange(){
+  let m = document.getElementById('inModel').value;
+  let codes = MODEL_CODES[m] || [];
+  document.getElementById('inModelCode').innerHTML = codes.map(c=>`<option>${c}</option>`).join('');
 }
 async function supaGet(table, query){
-  let all = [];
-  let offset = 0;
+  let all=[]; let offset=0;
   while(true){
-    let q = (query||'').replace(/limit=\d+/g,'').replace(/offset=\d+/g,'').replace(/^&|&$/g,'');
-    let sep = q ? '&' : '';
-    let url = SUPABASE_URL + "/rest/v1/" + table + "?" + q + sep + "limit=1000&offset=" + offset;
-    let res = await fetch(url, {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
+    let q=(query||'').replace(/limit=\d+/g,'').replace(/offset=\d+/g,'').replace(/^&|&$/g,'');
+    let sep=q?'&':'';
+    let url=SUPABASE_URL+"/rest/v1/"+table+"?"+q+sep+"limit=1000&offset="+offset;
+    let res=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
     if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
-    let batch = await res.json();
-    all = all.concat(batch);
-    if(batch.length < 1000) break;
-    offset += 1000;
-    if(offset > 20000) break;
+    let batch=await res.json(); all=all.concat(batch);
+    if(batch.length<1000) break; offset+=1000; if(offset>20000) break;
   }
   return all;
 }
 async function supaPost(table, body){
-  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table, {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", Prefer:"return=representation"}, body:JSON.stringify(body)});
+  let res=await fetch(SUPABASE_URL+"/rest/v1/"+table,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(body)});
   if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
   return await res.json();
 }
 async function supaPatch(table, query, body){
-  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {method:"PATCH", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", Prefer:"return=representation"}, body:JSON.stringify(body)});
+  let res=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(body)});
   if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
   return await res.json();
 }
 async function supaDelete(table, query){
-  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {method:"DELETE", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
+  let res=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{method:"DELETE",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
   return true;
 }
-let ITEM_MASTER = {};
-let DATA = [];
-let RACKS_DB = [];
-let TRX_LIST = [];
-let MODELS = ["AT HOME","BJ'S","HSN","LOWES","QVC","SAM'S","WALMART"];
-let TOTAL_IN = 0, TOTAL_OUT = 0;
+let ITEM_MASTER={}; let DATA=[]; let RACKS_DB=[]; let TRX_LIST=[];
+let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART"];
+let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
 function onAreaChange(){
-  let areaRaw = document.getElementById('inArea').value;
-  let fromDb = [...new Set(RACKS_DB.map(r=>titleArea(r.area_group)).filter(Boolean))];
-  let areas = [...new Set([...AREA_LIST, ...fromDb])];
+  let areaRaw=document.getElementById('inArea').value;
+  let fromDb=[...new Set(RACKS_DB.map(r=>titleArea(r.area_group)).filter(Boolean))];
+  let areas=[...new Set([...AREA_LIST,...fromDb])];
   areas.sort((a,b)=>{ let ia=AREA_LIST.indexOf(a), ib=AREA_LIST.indexOf(b); if(ia===-1&&ib===-1) return a.localeCompare(b); if(ia===-1) return 1; if(ib===-1) return -1; return ia-ib; });
-  if(areas.length>0){
-    let cur = titleArea(areaRaw);
-    document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===cur?'selected':''}>${a}</option>`).join('');
-    areaRaw = document.getElementById('inArea').value;
-  }
-  let inArea = RACKS_DB.filter(r => normArea(r.area_group) === normArea(areaRaw));
-  let rackNames = [...new Set((inArea.length?inArea:RACKS_DB).map(r=>r.rack_name).filter(Boolean))].sort();
-  document.getElementById('inRack').innerHTML = rackNames.map(n=>{
-    let count = inArea.length ? inArea.filter(r=>r.rack_name===n).length : RACKS_DB.filter(r=>r.rack_name===n).length;
-    return `<option value="${n}">${n} (${count} kode)</option>`;
-  }).join('');
+  if(areas.length>0){ let cur=titleArea(areaRaw); document.getElementById('inArea').innerHTML=areas.map(a=>`<option ${a===cur?'selected':''}>${a}</option>`).join(''); areaRaw=document.getElementById('inArea').value; }
+  let inArea=RACKS_DB.filter(r=>normArea(r.area_group)===normArea(areaRaw));
+  let rackNames=[...new Set((inArea.length?inArea:RACKS_DB).map(r=>r.rack_name).filter(Boolean))].sort();
+  document.getElementById('inRack').innerHTML=rackNames.map(n=>{ let count=inArea.length?inArea.filter(r=>r.rack_name===n).length:RACKS_DB.filter(r=>r.rack_name===n).length; return `<option value="${n}">${n} (${count} kode)</option>`; }).join('');
   onRackChange();
 }
 function onRackChange(){
-  let area = document.getElementById('inArea').value;
-  let rackName = document.getElementById('inRack').value;
-  let list = RACKS_DB.filter(r => normArea(r.area_group)===normArea(area) && (r.rack_name||'')===rackName);
-  if(list.length===0) list = RACKS_DB.filter(r => (r.rack_name||'')===rackName);
-  if(list.length===0) list = RACKS_DB;
-  document.getElementById('rackList').innerHTML = list.map(r=>`<option value="${r.code_rack}">`).join('');
+  let area=document.getElementById('inArea').value; let rackName=document.getElementById('inRack').value;
+  let list=RACKS_DB.filter(r=>normArea(r.area_group)===normArea(area)&&(r.rack_name||'')===rackName);
+  if(list.length===0) list=RACKS_DB.filter(r=>(r.rack_name||'')===rackName);
+  if(list.length===0) list=RACKS_DB;
+  document.getElementById('rackList').innerHTML=list.map(r=>`<option value="${r.code_rack}">`).join('');
 }
 async function loadFromSupabase(){
   try{
-    document.getElementById('msg').innerText = 'Menghubungkan ke Supabase... (fetch)';
-    RACKS_DB = await supaGet('racks','select=*');
-    onAreaChange();
-    let master = await supaGet('item_master','select=*');
-    ITEM_MASTER = {};
-    master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
-    let stok = await supaGet('stock','select=*&order=created_at.desc');
-    DATA = stok.map(s=>({area:s.area, rack:s.rack, code:s.code_rack, item:s.item_code, desc:s.item_desc, uom:s.uom, qty:Number(s.qty), cat:s.category||'Material', model:s.model||'WALMART'}));
-    TRX_LIST = await supaGet('stock_transaksi','select=*&order=created_at.desc');
-    TOTAL_IN = TRX_LIST.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
-    TOTAL_OUT = TRX_LIST.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
-    document.getElementById('msg').innerText = `Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
-    document.getElementById('msg').style.color='#166534';
-    renderMasterList();
-  }catch(e){
-    document.getElementById('msg').innerText = 'Gagal ke Supabase: ' + e.message;
-    document.getElementById('msg').style.color='#991b1b';
-  }
+    document.getElementById('msg').innerText='Menghubungkan ke Supabase... (fetch)';
+    RACKS_DB=await supaGet('racks','select=*'); onAreaChange(); onModelChange();
+    let master=await supaGet('item_master','select=*'); ITEM_MASTER={};
+    master.forEach(m=>{ ITEM_MASTER[m.item_code]={desc:m.item_name,uom:m.uom}; });
+    let stok=await supaGet('stock','select=*&order=created_at.desc');
+    DATA=stok.map(s=>({area:s.area,rack:s.rack,code:s.code_rack,item:s.item_code,desc:s.item_desc,uom:s.uom,qty:Number(s.qty),cat:s.category||'Material',model:s.model||'WALMART'}));
+    TRX_LIST=await supaGet('stock_transaksi','select=*&order=created_at.desc');
+    TOTAL_IN=TRX_LIST.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
+    TOTAL_OUT=TRX_LIST.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
+    document.getElementById('msg').innerText=`Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
+    document.getElementById('msg').style.color='#166534'; renderMasterList();
+  }catch(e){ document.getElementById('msg').innerText='Gagal ke Supabase: '+e.message; document.getElementById('msg').style.color='#991b1b'; }
   render();
 }
-function setMasterMode(mode){
-  masterMode = mode;
-  document.getElementById('modeAddBtn').classList.toggle('active', mode==='add');
-  document.getElementById('modeDelBtn').classList.toggle('active', mode==='delete');
-  document.getElementById('masterActionBtn').innerText = mode==='add' ? '+ TAMBAH MASTER' : '🗑 HAPUS MASTER';
-  document.getElementById('masterMsg').innerText = mode==='add' ? '' : 'Mode HAPUS: ketik ITEM CODE yang mau dihapus, lalu klik HAPUS MASTER.';
-  document.getElementById('masterMsg').style.color = '#991b1b';
-  renderMasterList();
-}
-function autoFillMaster(code){
-  code = code.trim().toUpperCase();
-  let m = ITEM_MASTER[code];
-  if(m){ document.getElementById('mDesc').value = m.desc; document.getElementById('mUom').value = m.uom; }
-}
-async function doMasterAction(){
-  if(masterMode==='add') await addMaster();
-  else await deleteMaster();
-}
+function setMasterMode(mode){ masterMode=mode; document.getElementById('modeAddBtn').classList.toggle('active',mode==='add'); document.getElementById('modeDelBtn').classList.toggle('active',mode==='delete'); document.getElementById('masterActionBtn').innerText=mode==='add'?'+ TAMBAH MASTER':'🗑 HAPUS MASTER'; document.getElementById('masterMsg').innerText=mode==='add'?'':'Mode HAPUS: ketik ITEM CODE yang mau dihapus, lalu klik HAPUS MASTER.'; document.getElementById('masterMsg').style.color='#991b1b'; renderMasterList(); }
+function autoFillMaster(code){ code=code.trim().toUpperCase(); let m=ITEM_MASTER[code]; if(m){ document.getElementById('mDesc').value=m.desc; document.getElementById('mUom').value=m.uom; } }
+async function doMasterAction(){ if(masterMode==='add') await addMaster(); else await deleteMaster(); }
 async function addMaster(){
-  let code = document.getElementById('mCode').value.trim().toUpperCase();
-  let desc = document.getElementById('mDesc').value.trim().toUpperCase();
-  let uom = document.getElementById('mUom').value.trim().toUpperCase() || 'PCE';
-  let el = document.getElementById('masterMsg');
-  if(!code || !desc){ el.innerText='Isi dulu ITEM CODE dan ITEM DESCRIPTION!'; el.style.color='#991b1b'; return; }
+  let code=document.getElementById('mCode').value.trim().toUpperCase(); let desc=document.getElementById('mDesc').value.trim().toUpperCase(); let uom=document.getElementById('mUom').value.trim().toUpperCase()||'PCE'; let el=document.getElementById('masterMsg');
+  if(!code||!desc){ el.innerText='Isi dulu ITEM CODE dan ITEM DESCRIPTION!'; el.style.color='#991b1b'; return; }
   if(ITEM_MASTER[code]){ el.innerText=`${code} sudah ada di master!`; el.style.color='#991b1b'; return; }
   el.innerText='Menyimpan master...'; el.style.color='#166534';
-  try{
-    await supaPost('item_master', {item_code:code, item_name:desc, uom:uom});
-    ITEM_MASTER[code] = {desc:desc, uom:uom};
-    el.innerText=`Berhasil tambah master ${code} - ${desc} (${uom})`;
-    document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE';
-    renderMasterList();
-  }catch(e){ el.innerText='Gagal tambah master: '+e.message; el.style.color='#991b1b'; }
+  try{ await supaPost('item_master',{item_code:code,item_name:desc,uom:uom}); ITEM_MASTER[code]={desc:desc,uom:uom}; el.innerText=`Berhasil tambah master ${code} - ${desc} (${uom})`; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ el.innerText='Gagal tambah master: '+e.message; el.style.color='#991b1b'; }
 }
 async function deleteMaster(codeFromTable){
-  let code = (codeFromTable || document.getElementById('mCode').value.trim()).toUpperCase();
-  let el = document.getElementById('masterMsg');
+  let code=(codeFromTable||document.getElementById('mCode').value.trim()).toUpperCase(); let el=document.getElementById('masterMsg');
   if(!code){ el.innerText='Isi dulu ITEM CODE yang mau dihapus!'; el.style.color='#991b1b'; return; }
   if(!ITEM_MASTER[code]){ el.innerText=`${code} tidak ada di master!`; el.style.color='#991b1b'; return; }
-  if(!confirm(`Hapus master ${code} - ${ITEM_MASTER[code].desc}?\nMaster ini tidak bisa dipakai lagi di ITEM CODE.`)) return;
-  try{
-    await supaDelete('item_master','item_code=eq.'+encodeURIComponent(code));
-    delete ITEM_MASTER[code];
-    el.innerText=`Berhasil hapus master ${code}`;
-    el.style.color='#166534';
-    document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE';
-    renderMasterList();
-  }catch(e){ el.innerText='Gagal hapus master: '+e.message; el.style.color='#991b1b'; }
+  if(!confirm(`Hapus master ${code} - ${ITEM_MASTER[code].desc}?`)) return;
+  try{ await supaDelete('item_master','item_code=eq.'+encodeURIComponent(code)); delete ITEM_MASTER[code]; el.innerText=`Berhasil hapus master ${code}`; el.style.color='#166534'; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ el.innerText='Gagal hapus master: '+e.message; el.style.color='#991b1b'; }
 }
-function renderMasterList(){
-  document.getElementById('masterCount').innerText = Object.keys(ITEM_MASTER).length;
-  let rows = Object.entries(ITEM_MASTER).sort((a,b)=>a[0].localeCompare(b[0]));
-  if(currentQ){ let q=currentQ.toLowerCase(); rows = rows.filter(([code,v])=> (code+' '+v.desc).toLowerCase().includes(q)); }
-  document.getElementById('masterTbody').innerHTML = rows.map(([code,v])=>`<tr><td><b>${code}</b></td><td>${v.desc}</td><td>${v.uom}</td><td><button class="btn-del" onclick="deleteMaster('${code}')">Hapus</button></td></tr>`).join('');
-}
+function renderMasterList(){ document.getElementById('masterCount').innerText=Object.keys(ITEM_MASTER).length; let rows=Object.entries(ITEM_MASTER).sort((a,b)=>a[0].localeCompare(b[0])); if(currentQ){ let q=currentQ.toLowerCase(); rows=rows.filter(([code,v])=>(code+' '+v.desc).toLowerCase().includes(q)); } document.getElementById('masterTbody').innerHTML=rows.map(([code,v])=>`<tr><td><b>${code}</b></td><td>${v.desc}</td><td>${v.uom}</td><td><button class="btn-del" onclick="deleteMaster('${code}')">Hapus</button></td></tr>`).join(''); }
 function renderHistory(){
-  let from = document.getElementById('histDateFrom').value;
-  let to = document.getElementById('histDateTo').value;
-  let list = TRX_LIST.slice();
-  if(from) list = list.filter(t=> (t.created_at||'').slice(0,10) >= from);
-  if(to) list = list.filter(t=> (t.created_at||'').slice(0,10) <= to);
-  if(currentQ){ let q=currentQ.toLowerCase(); list = list.filter(t=> (t.item_code+' '+t.code_rack).toLowerCase().includes(q)); }
-  document.getElementById('histCount').innerText = `${list.length} transaksi`;
-  document.getElementById('historyTbody').innerHTML = list.map(t=>{
-    let d = t.created_at ? new Date(t.created_at).toLocaleString('id-ID', {timeZone:'Asia/Jakarta'}) : '-';
-    let badgeJenis = t.jenis==='IN' ? '<span class="badge b-fg">STOCK IN</span>' : '<span class="badge b-crit">STOCK OUT</span>';
-    return `<tr><td>${d}</td><td>${badgeJenis}</td><td><b>${t.item_code}</b></td><td>${t.code_rack}</td><td><b>${t.qty}</b></td><td><button class="btn-del" onclick="deleteTrx('${t.id}','${t.jenis}','${t.item_code}','${t.code_rack}',${t.qty})">Hapus</button></td></tr>`;
-  }).join('');
-  document.getElementById('historyEmpty').style.display = list.length ? 'none':'block';
+  let from=document.getElementById('histDateFrom').value; let to=document.getElementById('histDateTo').value; let list=TRX_LIST.slice();
+  if(from) list=list.filter(t=>(t.created_at||'').slice(0,10)>=from); if(to) list=list.filter(t=>(t.created_at||'').slice(0,10)<=to);
+  if(currentQ){ let q=currentQ.toLowerCase(); list=list.filter(t=>(t.item_code+' '+t.code_rack+' '+(t.model||'')).toLowerCase().includes(q)); }
+  document.getElementById('histCount').innerText=`${list.length} transaksi`;
+  document.getElementById('historyTbody').innerHTML=list.map(t=>{ let d=t.created_at?new Date(t.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-'; let badgeJenis=t.jenis==='IN'?'<span class="badge b-fg">STOCK IN</span>':'<span class="badge b-crit">STOCK OUT</span>'; return `<tr><td>${d}</td><td>${badgeJenis}</td><td><b>${t.item_code}</b></td><td>${t.code_rack}</td><td><b style="color:#2563eb">${t.model||'-'}</b></td><td><b>${t.qty}</b></td><td><button class="btn-del" onclick="deleteTrx('${t.id}','${t.jenis}','${t.item_code}','${t.code_rack}',${t.qty})">Hapus</button></td></tr>`; }).join('');
+  document.getElementById('historyEmpty').style.display=list.length?'none':'block';
 }
-async function deleteTrx(id, jenis, item, rak, qty){
+async function deleteTrx(id,jenis,item,rak,qty){
   if(!confirm(`Hapus transaksi ${jenis} ${qty} ${item} ke ${rak}?\nStok akan dibalikin otomatis.`)) return;
-  try{
-    document.getElementById('msg').innerText='Menghapus transaksi...';
-    await supaDelete('stock_transaksi','id=eq.'+id);
-    let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
-    let ada = adaArr[0];
-    if(ada){
-      let newQty = jenis==='IN' ? Math.max(0, Number(ada.qty)-Number(qty)) : Number(ada.qty)+Number(qty);
-      await supaPatch('stock','id=eq.'+ada.id, {qty:newQty});
-    }
-    document.getElementById('msg').innerText=`Transaksi ${jenis} ${qty} ${item} berhasil dihapus, stok dibalikin.`;
-    document.getElementById('msg').style.color='#166534';
-    loadFromSupabase();
-  }catch(e){
-    document.getElementById('msg').innerText='Gagal hapus: '+e.message;
-    document.getElementById('msg').style.color='#991b1b';
-  }
+  try{ document.getElementById('msg').innerText='Menghapus transaksi...'; await supaDelete('stock_transaksi','id=eq.'+id); let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak)); let ada=adaArr[0]; if(ada){ let newQty=jenis==='IN'?Math.max(0,Number(ada.qty)-Number(qty)):Number(ada.qty)+Number(qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty}); } document.getElementById('msg').innerText=`Transaksi ${jenis} ${qty} ${item} berhasil dihapus, stok dibalikin.`; document.getElementById('msg').style.color='#166534'; loadFromSupabase(); }catch(e){ document.getElementById('msg').innerText='Gagal hapus: '+e.message; document.getElementById('msg').style.color='#991b1b'; }
 }
-function openResetModal(){
-  document.getElementById('resetModal').style.display='flex';
-  document.getElementById('resetFrom').value='';
-  document.getElementById('resetTo').value='';
-  document.getElementById('resetCode').value='';
-  document.getElementById('resetAll').checked=false;
-  document.getElementById('resetMsg').innerText='';
-  updateResetPreview();
-}
+function openResetModal(){ document.getElementById('resetModal').style.display='flex'; document.getElementById('resetFrom').value=''; document.getElementById('resetTo').value=''; document.getElementById('resetCode').value=''; document.getElementById('resetAll').checked=false; document.getElementById('resetMsg').innerText=''; updateResetPreview(); }
 function closeResetModal(){ document.getElementById('resetModal').style.display='none'; }
-function toggleResetAll(){
-  let all = document.getElementById('resetAll').checked;
-  document.getElementById('resetFrom').disabled = all;
-  document.getElementById('resetTo').disabled = all;
-  updateResetPreview();
-}
-function getResetTargets(){
-  let all = document.getElementById('resetAll').checked;
-  if(all) return TRX_LIST.slice();
-  let from = document.getElementById('resetFrom').value;
-  let to = document.getElementById('resetTo').value;
-  if(!from || !to) return [];
-  return TRX_LIST.filter(t=>{ let d=(t.created_at||'').slice(0,10); return d>=from && d<=to; });
-}
-function updateResetPreview(){
-  let targets = getResetTargets();
-  let all = document.getElementById('resetAll').checked;
-  let from = document.getElementById('resetFrom').value;
-  let to = document.getElementById('resetTo').value;
-  let el = document.getElementById('resetPreview');
-  if(all) el.innerText = `Akan menghapus SEMUA: ${targets.length} transaksi`;
-  else if(!from || !to) el.innerText = 'Pilih DARI tanggal dan SAMPAI tanggal dulu...';
-  else el.innerText = `Akan menghapus ${targets.length} transaksi dari ${from} s/d ${to}`;
-}
-document.addEventListener('change', e=>{ if(['resetFrom','resetTo'].includes(e.target.id)) updateResetPreview(); });
+function toggleResetAll(){ let all=document.getElementById('resetAll').checked; document.getElementById('resetFrom').disabled=all; document.getElementById('resetTo').disabled=all; updateResetPreview(); }
+function getResetTargets(){ let all=document.getElementById('resetAll').checked; if(all) return TRX_LIST.slice(); let from=document.getElementById('resetFrom').value; let to=document.getElementById('resetTo').value; if(!from||!to) return []; return TRX_LIST.filter(t=>{ let d=(t.created_at||'').slice(0,10); return d>=from&&d<=to; }); }
+function updateResetPreview(){ let targets=getResetTargets(); let all=document.getElementById('resetAll').checked; let from=document.getElementById('resetFrom').value; let to=document.getElementById('resetTo').value; let el=document.getElementById('resetPreview'); if(all) el.innerText=`Akan menghapus SEMUA: ${targets.length} transaksi`; else if(!from||!to) el.innerText='Pilih DARI tanggal dan SAMPAI tanggal dulu...'; else el.innerText=`Akan menghapus ${targets.length} transaksi dari ${from} s/d ${to}`; }
+document.addEventListener('change',e=>{ if(['resetFrom','resetTo'].includes(e.target.id)) updateResetPreview(); });
 async function doResetByDate(){
-  let code = document.getElementById('resetCode').value.trim();
-  let msgEl = document.getElementById('resetMsg');
-  if(code !== RESET_CODE){ msgEl.innerText = 'Kode persetujuan salah! Reset dibatalkan.'; return; }
-  let all = document.getElementById('resetAll').checked;
-  let from = document.getElementById('resetFrom').value;
-  let to = document.getElementById('resetTo').value;
-  if(!all && (!from || !to)){ msgEl.innerText = 'Pilih DARI dan SAMPAI tanggal dulu, atau centang Reset SEMUA.'; return; }
-  let targets = getResetTargets();
-  if(targets.length===0){ msgEl.innerText = 'Tidak ada transaksi di tanggal itu.'; return; }
-  let label = all ? 'SEMUA transaksi' : `transaksi ${from} s/d ${to} (${targets.length} transaksi)`;
+  let code=document.getElementById('resetCode').value.trim(); let msgEl=document.getElementById('resetMsg');
+  if(code!==RESET_CODE){ msgEl.innerText='Kode persetujuan salah! Reset dibatalkan.'; return; }
+  let all=document.getElementById('resetAll').checked; let from=document.getElementById('resetFrom').value; let to=document.getElementById('resetTo').value;
+  if(!all&&(!from||!to)){ msgEl.innerText='Pilih DARI dan SAMPAI tanggal dulu, atau centang Reset SEMUA.'; return; }
+  let targets=getResetTargets(); if(targets.length===0){ msgEl.innerText='Tidak ada transaksi di tanggal itu.'; return; }
+  let label=all?'SEMUA transaksi':`transaksi ${from} s/d ${to} (${targets.length} transaksi)`;
   if(!confirm(`Yakin reset ${label}?\n\nStok akan dibalikin otomatis untuk tanggal itu aja.\nMaster & rak TIDAK dihapus.`)) return;
-  msgEl.innerText = 'Menghapus... jangan tutup halaman...';
-  msgEl.style.color = '#166534';
+  msgEl.innerText='Menghapus... jangan tutup halaman...'; msgEl.style.color='#166534';
   try{
-    let stockMap = {};
-    let stokAll = await supaGet('stock','select=*');
-    stokAll.forEach(s=>{ stockMap[s.item_code+'|'+s.code_rack] = s; });
-    for(let t of targets){
-      await supaDelete('stock_transaksi','id=eq.'+t.id);
-      let key = t.item_code+'|'+t.code_rack;
-      let s = stockMap[key];
-      if(s){
-        let cur = Number(s.qty);
-        let next = t.jenis==='IN' ? Math.max(0, cur - Number(t.qty)) : cur + Number(t.qty);
-        s.qty = next;
-      }
-    }
-    for(let key in stockMap){
-      let s = stockMap[key];
-      let kena = targets.some(t=> (t.item_code+'|'+t.code_rack)===key);
-      if(kena) await supaPatch('stock','id=eq.'+s.id, {qty:s.qty});
-    }
-    msgEl.innerText = `Berhasil reset ${targets.length} transaksi.`;
-    document.getElementById('msg').innerText = `Reset berhasil: ${targets.length} transaksi ${all?'semua tanggal':from+' s/d '+to} dihapus, stok dibalikin.`;
-    setTimeout(()=>{ closeResetModal(); loadFromSupabase(); }, 800);
-  }catch(e){
-    msgEl.innerText = 'Gagal reset: '+e.message;
-    msgEl.style.color = '#991b1b';
-  }
+    let stockMap={}; let stokAll=await supaGet('stock','select=*'); stokAll.forEach(s=>{ stockMap[s.item_code+'|'+s.code_rack]=s; });
+    for(let t of targets){ await supaDelete('stock_transaksi','id=eq.'+t.id); let key=t.item_code+'|'+t.code_rack; let s=stockMap[key]; if(s){ let cur=Number(s.qty); let next=t.jenis==='IN'?Math.max(0,cur-Number(t.qty)):cur+Number(t.qty); s.qty=next; } }
+    for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_code+'|'+t.code_rack)===key); if(kena) await supaPatch('stock','id=eq.'+s.id,{qty:s.qty}); }
+    msgEl.innerText=`Berhasil reset ${targets.length} transaksi.`; document.getElementById('msg').innerText=`Reset berhasil: ${targets.length} transaksi ${all?'semua tanggal':from+' s/d '+to} dihapus, stok dibalikin.`;
+    setTimeout(()=>{ closeResetModal(); loadFromSupabase(); },800);
+  }catch(e){ msgEl.innerText='Gagal reset: '+e.message; msgEl.style.color='#991b1b'; }
 }
-function donutHD(pct, size){
-  size = size || 150;
-  let r=62, c=2*Math.PI*r, off=c*(1-pct/100);
-  let id='hd'+Math.floor(Math.random()*999999);
-  return `<div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(37,99,235,.18))">
-    <svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block">
-      <circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="14"/>
-      <circle cx="80" cy="80" r="${r}" fill="none" stroke="url(#${id})" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="45%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#22c55e"/></linearGradient></defs>
-    </svg>
-    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div>
-  </div>`;
-}
+function donutHD(pct,size){ size=size||150; let r=62,c=2*Math.PI*r,off=c*(1-pct/100); let id='hd'+Math.floor(Math.random()*999999); return `<div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(37,99,235,.18))"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="url(#${id})" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="45%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#22c55e"/></linearGradient></defs></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div></div>`; }
 function render(){
-  let isProgress = currentCat==='Progress', isModel = currentCat==='Model', isHistory = currentCat==='History', isMaster = currentCat==='Master';
-  document.getElementById('tableCard').style.display = (isProgress||isModel||isHistory||isMaster) ? 'none':'block';
-  document.getElementById('progressCard').style.display = isProgress ? 'block':'none';
-  document.getElementById('modelCard').style.display = isModel ? 'block':'none';
-  document.getElementById('historyCard').style.display = isHistory ? 'block':'none';
-  document.getElementById('masterCard').style.display = isMaster ? 'block':'none';
+  let isProgress=currentCat==='Progress', isModel=currentCat==='Model', isHistory=currentCat==='History', isMaster=currentCat==='Master';
+  document.getElementById('tableCard').style.display=(isProgress||isModel||isHistory||isMaster)?'none':'block';
+  document.getElementById('progressCard').style.display=isProgress?'block':'none';
+  document.getElementById('modelCard').style.display=isModel?'block':'none';
+  document.getElementById('historyCard').style.display=isHistory?'block':'none';
+  document.getElementById('masterCard').style.display=isMaster?'block':'none';
   document.querySelectorAll('aside a').forEach(a=>a.classList.remove('active'));
-  let nav = document.getElementById('nav-'+currentCat);
-  if(nav) nav.classList.add('active');
+  let nav=document.getElementById('nav-'+currentCat); if(nav) nav.classList.add('active');
   if(isProgress){ document.getElementById('title').innerText='Progress - Pemasukan & Pengeluaran'; renderProgress(); return; }
-  if(isModel){ document.getElementById('title').innerText='Model - AT HOME • BJ\'S • HSN • LOWES • QVC • SAM\'S • WALMART'; renderModel(); return; }
+  if(isModel){ document.getElementById('title').innerText='Model - Per MODEL & Per KODE MODEL'; renderModel(); return; }
   if(isHistory){ document.getElementById('title').innerText='History - Transaksi STOCK IN / OUT'; renderHistory(); return; }
   if(isMaster){ document.getElementById('title').innerText='Master - Tambah / Hapus Item'; renderMasterList(); return; }
-  let f = DATA.filter(d => (currentCat==='All' || normArea(d.cat)===normArea(currentCat) || normArea(d.area)===normArea(currentCat)));
-  if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d => (d.code+' '+d.item+' '+d.desc).toLowerCase().includes(q)); }
-  document.getElementById('title').innerText = currentCat==='All' ? 'All Location - Trending Material' : currentCat + ' - ' + f.length + ' item';
-  document.getElementById('tbody').innerHTML = f.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
-  document.getElementById('empty').style.display = f.length ? 'none':'block';
+  let f=DATA.filter(d=>(currentCat==='All'||normArea(d.cat)===normArea(currentCat)||normArea(d.area)===normArea(currentCat)));
+  if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d=>(d.code+' '+d.item+' '+d.desc+' '+(d.model||'')).toLowerCase().includes(q)); }
+  document.getElementById('title').innerText=currentCat==='All'?'All Location - Trending Material':currentCat+' - '+f.length+' item';
+  document.getElementById('tbody').innerHTML=f.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc} ${d.model?`<br><span style="font-size:11px;color:#2563eb;font-weight:700">${d.model}</span>`:''}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
+  document.getElementById('empty').style.display=f.length?'none':'block';
 }
 function renderProgress(){
-  let total = TOTAL_IN + TOTAL_OUT;
-  let pIn = total ? Math.round(TOTAL_IN/total*100) : 0;
-  let pOut = total ? 100 - pIn : 0;
-  let pStok = TOTAL_IN ? Math.round((TOTAL_IN - TOTAL_OUT)/TOTAL_IN*100) : 0;
-  let mains = [
-    {pct:pIn, label:'Pemasukan', sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk dari total ${total.toLocaleString('id-ID')} transaksi.`},
-    {pct:pOut, label:'Pengeluaran', sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar untuk produksi / kirim.`},
-    {pct:pStok, label:'Sisa Stok', sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih di gudang.`},
-  ];
-  document.getElementById('mainCircles').innerHTML = mains.map(m=>`<div class="hd-card">${donutHD(m.pct,150)}<div class="hd-label">${m.label}</div><div class="hd-sub">${m.sub}</div></div>`).join('');
-  let cats = ['Injection','Material','Finish Good','Chemical','Critical'];
-  document.getElementById('catCircles').innerHTML = cats.map(name=>{ let rows = DATA.filter(d=>d.cat===name); let q = rows.reduce((a,d)=>a+d.qty,0); let tot = DATA.reduce((a,d)=>a+d.qty,0)||1; let pi = Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px">${donutHD(pi,110)}<div class="hd-label" style="font-size:13px">${name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
+  let total=TOTAL_IN+TOTAL_OUT; let pIn=total?Math.round(TOTAL_IN/total*100):0; let pOut=total?100-pIn:0; let pStok=TOTAL_IN?Math.round((TOTAL_IN-TOTAL_OUT)/TOTAL_IN*100):0;
+  let mains=[{pct:pIn,label:'Pemasukan',sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk dari total ${total.toLocaleString('id-ID')} transaksi.`},{pct:pOut,label:'Pengeluaran',sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar untuk produksi / kirim.`},{pct:pStok,label:'Sisa Stok',sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih di gudang.`}];
+  document.getElementById('mainCircles').innerHTML=mains.map(m=>`<div class="hd-card">${donutHD(m.pct,150)}<div class="hd-label">${m.label}</div><div class="hd-sub">${m.sub}</div></div>`).join('');
+  let cats=['Injection','Material','Finish Good','Chemical','Critical'];
+  document.getElementById('catCircles').innerHTML=cats.map(name=>{ let rows=DATA.filter(d=>d.cat===name); let q=rows.reduce((a,d)=>a+d.qty,0); let tot=DATA.reduce((a,d)=>a+d.qty,0)||1; let pi=Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px">${donutHD(pi,110)}<div class="hd-label" style="font-size:13px">${name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
 }
 function renderModel(){
-  document.getElementById('modelGrid').innerHTML = MODELS.map(m=>{ let count = DATA.filter(d=>d.model===m).length; let qty = DATA.filter(d=>d.model===m).reduce((s,d)=>s+d.qty,0); return `<div class="model-card" onclick="filterModel('${m}')"><div style="font-weight:800;font-size:16px">${m}</div><div style="font-size:12px;color:#666;margin-top:4px">${count} item • ${qty.toLocaleString('id-ID')} PCE</div><div style="font-size:12px;color:#2563eb;font-weight:700;margin-top:6px">Lihat →</div></div>`; }).join('');
-  if(currentModel){ let f = DATA.filter(d=>d.model===currentModel); document.getElementById('modelDetail').innerHTML = `<h4 style="margin-bottom:8px">Model: ${currentModel} - ${f.length} item</h4><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>RACK</th><th>QTY</th></tr></thead><tbody>${f.map(d=>`<tr><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.rack} (${d.code})</td><td><b>${d.qty}</b></td></tr>`).join('') || '<tr><td colspan=4 style="text-align:center;color:#888">Belum ada data</td></tr>'}</tbody></table>`; } else { document.getElementById('modelDetail').innerHTML = `<p style="font-size:13px;color:#888">Klik salah satu Model di atas.</p>`; }
+  document.getElementById('modelGrid').innerHTML=MODELS.map(m=>{ let rows=DATA.filter(d=>baseModel(d.model)===m); let count=rows.length; let qty=rows.reduce((s,d)=>s+d.qty,0); let codes=(MODEL_CODES[m]||[]).join(', '); return `<div class="model-card" onclick="filterModel('${m}')"><div style="font-weight:800;font-size:16px">${m}</div><div style="font-size:11px;color:#888;margin-top:2px">${codes}</div><div style="font-size:12px;color:#666;margin-top:6px">${count} item • ${qty.toLocaleString('id-ID')} PCE</div><div style="font-size:12px;color:#2563eb;font-weight:700;margin-top:6px">Lihat →</div></div>`; }).join('');
+  if(currentModel){
+    let f=DATA.filter(d=>baseModel(d.model)===currentModel);
+    let byCode={}; f.forEach(d=>{ let c=modelCodeOf(d.model)||'(tanpa kode)'; (byCode[c]=byCode[c]||[]).push(d); });
+    let html=`<h4 style="margin-bottom:10px">Model: ${currentModel} - ${f.length} item</h4>`;
+    for(let code in byCode){
+      let rows=byCode[code];
+      html+=`<h5 style="margin:14px 0 6px;color:#2563eb">${code} - ${rows.length} item • ${rows.reduce((s,d)=>s+d.qty,0).toLocaleString('id-ID')} PCE</h5><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>RACK</th><th>QTY</th></tr></thead><tbody>${rows.map(d=>`<tr><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.rack} (${d.code})</td><td><b>${d.qty}</b></td></tr>`).join('')}</tbody></table>`;
+    }
+    document.getElementById('modelDetail').innerHTML=html||'<p style="font-size:13px;color:#888">Belum ada data</p>';
+  } else { document.getElementById('modelDetail').innerHTML=`<p style="font-size:13px;color:#888">Klik salah satu Model di atas.</p>`; }
 }
 function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
-  if(AREA_LIST.includes(cat)){
-    let sel = document.getElementById('inArea');
-    let has = [...sel.options].some(o=>o.value===cat);
-    if(has) sel.value = cat;
-    onAreaChange();
-    document.getElementById('heroSub').innerText = `Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`;
-    document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value='';
-  }
+  if(AREA_LIST.includes(cat)){ let sel=document.getElementById('inArea'); let has=[...sel.options].some(o=>o.value===cat); if(has) sel.value=cat; onAreaChange(); document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value=''; }
   render();
 }
 function doSearch(v){ currentQ=v; render(); }
-function autoFill(code){
-  code = code.trim().toUpperCase();
-  let m = ITEM_MASTER[code];
-  if(m){ document.getElementById('inDesc').value = m.desc; document.getElementById('inUom').value = m.uom; document.getElementById('msg').innerText = `Item ${code} ketemu di Supabase: ${m.desc}`; document.getElementById('msg').style.color='#166534'; }
-}
+function autoFill(code){ code=code.trim().toUpperCase(); let m=ITEM_MASTER[code]; if(m){ document.getElementById('inDesc').value=m.desc; document.getElementById('inUom').value=m.uom; document.getElementById('msg').innerText=`Item ${code} ketemu di Supabase: ${m.desc}`; document.getElementById('msg').style.color='#166534'; } }
 async function stockIn(){ await doStock('IN'); }
 async function stockOut(){ await doStock('OUT'); }
 async function doStock(jenis){
   const qty=Number(document.getElementById('inQty').value||0);
   const item=document.getElementById('inItemCode').value.trim().toUpperCase();
   const rak=document.getElementById('inKodeRak').value.trim().toUpperCase();
-  const model=document.getElementById('inModel').value;
-  if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
+  const modelBase=document.getElementById('inModel').value;
+  const modelCode=document.getElementById('inModelCode').value;
+  const model=modelCode ? modelBase+' - '+modelCode : modelBase;
+  if(!item||!rak||!qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
-    await supaPost('stock_transaksi', {item_code:item, code_rack:rak, jenis:jenis, qty:qty});
-    let found = RACKS_DB.find(r=> (r.code_rack||'').toUpperCase()===rak);
-    let rackName = found ? found.rack_name : document.getElementById('inRack').value;
-    let rackArea = found ? (titleArea(found.area_group) || document.getElementById('inArea').value) : document.getElementById('inArea').value;
-    let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
-    let ada = adaArr[0];
-    if(ada){
-      let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
-      await supaPatch('stock','id=eq.'+ada.id, {qty:newQty, model:model});
-    } else {
-      await supaPost('stock', {area:rackArea, rack:rackName, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:rackArea, model:model});
-    }
+    // GABUNGAN: model ikut ke-save di transaksi juga, biar masuk backup Sheet
+    await supaPost('stock_transaksi',{item_code:item,code_rack:rak,jenis:jenis,qty:qty,model:model});
+    let found=RACKS_DB.find(r=>(r.code_rack||'').toUpperCase()===rak);
+    let rackName=found?found.rack_name:document.getElementById('inRack').value;
+    let rackArea=found?(titleArea(found.area_group)||document.getElementById('inArea').value):document.getElementById('inArea').value;
+    let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
+    let ada=adaArr[0];
+    if(ada){ let newQty=jenis==='IN'?Number(ada.qty)+qty:Math.max(0,Number(ada.qty)-qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty,model:model}); }
+    else { await supaPost('stock',{area:rackArea,rack:rackName,code_rack:rak,item_code:item,item_desc:document.getElementById('inDesc').value,uom:document.getElementById('inUom').value||'PCE',qty:jenis==='IN'?qty:0,category:rackArea,model:model}); }
     document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - Model: ${model} - tersimpan di Supabase`;
-    document.getElementById('msg').style.color='#166534';
-    loadFromSupabase();
-  }catch(e){
-    document.getElementById('msg').innerText='Gagal simpan: '+e.message;
-    document.getElementById('msg').style.color='#991b1b';
-  }
+    document.getElementById('msg').style.color='#166534'; loadFromSupabase();
+  }catch(e){ document.getElementById('msg').innerText='Gagal simpan: '+e.message; document.getElementById('msg').style.color='#991b1b'; }
 }
+onModelChange();
 loadFromSupabase();
 </script>
 </body>
