@@ -258,8 +258,24 @@ let ITEM_MASTER={}; let DATA=[]; let RACKS_DB=[]; let TRX_LIST=[];
 let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART"];
 let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
-function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
-function onAreaChange(){
+function badge(cat){
+  cat = cat || 'Material';
+  let colors = {
+    'Material':'#dbeafe;color:#1e40af',
+    'Finish Good':'#dcfce7;color:#166534',
+    'Injection':'#ede9fe;color:#6d28d9',
+    'Chemical':'#fef9c3;color:#854d0e',
+    'Critical':'#fee2e2;color:#991b1b',
+    'Container':'#ffedd5;color:#9a3412',
+    'Assembly':'#cffafe;color:#155e75',
+    'Kanopi':'#fce7f3;color:#9d174d',
+    'Packaging':'#fef3c7;color:#92400e',
+    'Small Rack':'#e0e7ff;color:#3730a3',
+    'Verifikasi':'#d1fae5;color:#065f46'
+  };
+  let style = colors[cat] || '#eef2f7;color:#334155';
+  return `<span class="badge" style="background:${style.split(';')[0]};color:${style.split(';')[1]}">${cat}</span>`;
+}function onAreaChange(){
   let areaRaw=document.getElementById('inArea').value;
   let fromDb=[...new Set(RACKS_DB.map(r=>titleArea(r.area_group)).filter(Boolean))];
   let areas=[...new Set([...AREA_LIST,...fromDb])];
