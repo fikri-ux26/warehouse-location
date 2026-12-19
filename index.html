@@ -63,12 +63,12 @@
 </header>
 <div class="hero">
   <h1>Find Your Material Location in Seconds</h1>
-  <p id="heroSub">Klik kategori → AREA & RACK auto → KODE RAK ketik → ITEM CODE ketik → Deskripsi auto dari Supabase → QTY → STOCK IN / OUT</p>
+  <p id="heroSub">AREA pilih → RACK pilih (semua 3014) → KODE RAK ketik bebas, contoh: CT-0001 → ITEM CODE ketik → Deskripsi auto → QTY → STOCK IN / OUT</p>
   <div class="hero-box">
     <div class="one-row">
       <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>MATERIAL</option></select></div>
-      <div><label>RACK</label><select id="inRack" onchange="onRackChange()"></select></div>
-      <div><label>KODE RAK</label><input id="inKodeRak" placeholder="Ketik: A0111"></div>
+      <div><label>RACK - Semua (Tidak Filter AREA)</label><select id="inRack" onchange="onRackChange()"></select></div>
+      <div><label>KODE RAK - Ketik Bebas</label><input id="inKodeRak" list="rackList" placeholder="Ketik: CT-0001" autocomplete="off"><datalist id="rackList"></datalist></div>
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
@@ -116,7 +116,6 @@
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
-// --- Pakai fetch langsung, tanpa supabase-js, + pagination 1000-1000 ---
 async function supaGet(table, query){
   let all = [];
   let offset = 0;
@@ -154,28 +153,34 @@ let currentCat='All', currentQ='', currentModel='';
 
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
 
+// RACK: tampil semua 3014, TIDAK difilter AREA lagi
+function buildRackList(){
+  document.getElementById('inRack').innerHTML = RACKS_DB.map(r=>`<option value="${r.code_rack}">${r.code_rack} - ${r.rack_name}</option>`).join('');
+  // KODE RAK: datalist buat saran ketik cepat, tapi tetap bebas ketik apa aja
+  document.getElementById('rackList').innerHTML = RACKS_DB.map(r=>`<option value="${r.code_rack}">`).join('');
+}
 function onAreaChange(){
+  // AREA ganti -> RACK TIDAK berubah / tidak ke-filter lagi. Hanya update list AREA-nya aja.
   let area = document.getElementById('inArea').value;
   let areas = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))];
   if(areas.length>0){
-    let cur = area;
-    document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===cur?'selected':''}>${a}</option>`).join('');
-    area = document.getElementById('inArea').value;
+    document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===area?'selected':''}>${a}</option>`).join('');
   }
-  let list = RACKS_DB.filter(r => (r.area_group||'') === area);
-  if(list.length===0) list = RACKS_DB;
-  document.getElementById('inRack').innerHTML = list.map(r=>`<option value="${r.code_rack}">${r.code_rack} - ${r.rack_name}</option>`).join('');
-  if(list.length>0) onRackChange(); else document.getElementById('inKodeRak').value='';
 }
+// Pilih RACK -> JANGAN nimpa KODE RAK kalau udah diketik. Cuma isi kalau KODE RAK masih kosong.
 function onRackChange(){
+  let kodeInput = document.getElementById('inKodeRak');
   let v = document.getElementById('inRack').value;
-  if(v) document.getElementById('inKodeRak').value = v;
+  if(v && !kodeInput.value.trim()){
+    kodeInput.value = v;
+  }
 }
 
 async function loadFromSupabase(){
   try{
     document.getElementById('msg').innerText = 'Menghubungkan ke Supabase... (fetch)';
     RACKS_DB = await supaGet('racks','select=*');
+    buildRackList();
     onAreaChange();
     let master = await supaGet('item_master','select=*');
     master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
@@ -267,15 +272,19 @@ async function doStock(jenis){
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
     await supaPost('stock_transaksi', {item_code:item, code_rack:rak, jenis:jenis, qty:qty});
+    // Cari nama rack dari KODE RAK yang diketik, bukan dari dropdown
+    let found = RACKS_DB.find(r=> (r.code_rack||'').toUpperCase()===rak);
+    let rackName = found ? found.rack_name : document.getElementById('inRack').value;
+    let rackArea = found ? (found.area_group || document.getElementById('inArea').value) : document.getElementById('inArea').value;
     let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada = adaArr[0];
     if(ada){
       let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
       await supaPatch('stock','id=eq.'+ada.id, {qty:newQty});
     } else {
-      await supaPost('stock', {area:document.getElementById('inArea').value, rack:document.getElementById('inRack').value, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:currentCat==='All'?'Material':currentCat, model:'WALMART'});
+      await supaPost('stock', {area:rackArea, rack:rackName, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:currentCat==='All'?'Material':currentCat, model:'WALMART'});
     }
-    document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} - tersimpan di Supabase`;
+    document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - tersimpan di Supabase`;
     document.getElementById('msg').style.color='#166534';
     loadFromSupabase();
   }catch(e){
