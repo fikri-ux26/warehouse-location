@@ -6,35 +6,39 @@
 <title>WAREHOUSE LOCATION</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-  body{background:#f8f9fb;color:#1a1a2e}
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-  .logo{font-weight:900;font-size:21px;color:#0f2040;white-space:nowrap}
-  .logo span{color:#2563eb}
-  nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  nav a{font-size:14px;font-weight:600;color:#222;text-decoration:none;cursor:pointer}
-  nav a.active{color:#2563eb}
-  .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;width:250px}
+  body{background:#f8f9fb;color:#1a1a2e;display:flex;min-height:100vh}
+  aside{width:230px;flex-shrink:0;background:#0f2040;color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+  aside .logo{font-weight:900;font-size:19px;line-height:1.1;padding:4px 8px 16px}
+  aside .logo span{color:#38bdf8}
+  aside .cap{font-size:11px;font-weight:800;letter-spacing:1px;color:#94a3b8;padding:10px 8px 6px}
+  aside a{display:block;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#e2e8f0;text-decoration:none;cursor:pointer}
+  aside a:hover{background:rgba(255,255,255,.1)}
+  aside a.active{background:#2563eb;color:#fff}
+  aside hr{border:none;border-top:1px solid rgba(255,255,255,.15);margin:14px 4px}
+  aside .btn-danger{width:100%;margin-top:6px;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px}
+  aside .btn-danger:hover{background:#b91c1c}
+  main{flex:1;min-width:0}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+  .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;flex:1;max-width:480px}
   .search-top input{border:none;outline:none;background:transparent;width:100%;font-size:13px;margin-left:8px}
   .btn-login{border:1px solid #222;border-radius:8px;padding:8px 16px;background:#fff;font-weight:700;cursor:pointer}
-  .hero{margin:22px 28px 0;border-radius:22px;padding:32px 18px 30px;text-align:center;background:linear-gradient(115deg,#1e3a8a 0%,#2563eb 28%,#06b6d4 55%,#10b981 78%,#22c55e 100%);color:#fff}
-  .hero h1{font-size:32px;font-weight:800;line-height:1.1}
+  .hero{margin:20px 24px 0;border-radius:22px;padding:28px 18px 26px;text-align:center;background:linear-gradient(115deg,#1e3a8a 0%,#2563eb 28%,#06b6d4 55%,#10b981 78%,#22c55e 100%);color:#fff}
+  .hero h1{font-size:30px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
   .hero-box{background:#fff;border-radius:14px;max-width:1120px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
   .hero-box label{display:block;height:16px;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-box input,.hero-box select{display:block;width:100%;height:44px;padding:0 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
   .hero-box input:focus,.hero-box select:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
   .one-row{display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr 1.6fr 0.6fr 0.7fr;gap:10px;align-items:start}
-  .wrap{padding:22px 28px 40px}
+  .wrap{padding:20px 24px 40px}
   .wrap h2{font-size:22px;margin-bottom:14px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-  .tabs button{border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}
-  .tabs button.active{background:#0f2040;color:#fff;border-color:#0f2040}
-  .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:auto}
+  .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:auto;margin-bottom:16px}
   table{width:100%;border-collapse:collapse;min-width:640px}
   th{text-align:left;font-size:12px;color:#666;padding:10px 12px;border-bottom:2px solid #eef0f3}
   td{padding:12px;font-size:14px;border-bottom:1px solid #f0f0f0}
   .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
   .b-mat{background:#dbeafe;color:#1e40af}.b-fg{background:#dcfce7;color:#166534}.b-chem{background:#fef9c3;color:#854d0e}.b-crit{background:#fee2e2;color:#991b1b}.b-inj{background:#ede9fe;color:#6d28d9}
+  .btn-del{background:#fee2e2;color:#991b1b;border:none;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
   .hd-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin:16px 0 22px}
   .hd-card{background:#fff;border:1px solid #eef2f7;border-radius:22px;padding:24px 16px;text-align:center;box-shadow:0 10px 30px rgba(37,99,235,.08)}
   .hd-pct{font-size:36px;font-weight:900;color:#0f2040;line-height:1}
@@ -42,22 +46,41 @@
   .hd-label{font-weight:800;font-size:15px;margin-top:12px;color:#2563eb}
   .hd-sub{font-size:12px;color:#64748b;line-height:1.5;margin-top:6px}
   .model-card{border:1.5px solid transparent;border-radius:14px;padding:16px;cursor:pointer;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
-  @media(max-width:900px){.one-row{grid-template-columns:1fr 1fr} .hd-wrap{grid-template-columns:1fr} header{flex-wrap:wrap;gap:10px} .search-top{width:100%}}
+  .master-row{display:grid;grid-template-columns:1fr 1.8fr 0.6fr auto;gap:10px;align-items:end}
+  .master-row input{height:44px;padding:0 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
+  /* MODAL RESET */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+  .modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:460px;color:#222;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal input[type="date"],.modal input[type="password"],.modal input[type="text"]{width:100%;height:44px;padding:0 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;outline:none}
+  .modal label{font-size:12px;font-weight:700;color:#666;display:block;margin:12px 0 6px}
+  @media(max-width:900px){aside{width:180px}.one-row{grid-template-columns:1fr 1fr}.hd-wrap{grid-template-columns:1fr}.master-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<aside>
+  <div class="logo">WAREHOUSE<br><span>LOCATION</span></div>
+  <div class="cap">MENU</div>
+  <a id="nav-Injection" onclick="setCat(this,'Injection')">Injection</a>
+  <a id="nav-Material" onclick="setCat(this,'Material')">Material</a>
+  <a id="nav-Finish Good" onclick="setCat(this,'Finish Good')">Finish Good</a>
+  <a id="nav-Chemical" onclick="setCat(this,'Chemical')">Chemical</a>
+  <a id="nav-Critical" onclick="setCat(this,'Critical')">Critical</a>
+  <a id="nav-Progress" onclick="setCat(this,'Progress')">Progress</a>
+  <a id="nav-Model" onclick="setCat(this,'Model')">Model</a>
+  <a id="nav-History" onclick="setCat(this,'History')">History</a>
+  <hr>
+  <div class="cap">DATA</div>
+  <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
+  <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
+  <hr>
+  <div class="cap">BERBAHAYA</div>
+  <button class="btn-danger" onclick="openResetModal()">🗑 Reset Transaction</button>
+  <div style="font-size:11px;color:#cbd5e1;padding:8px;line-height:1.5">Reset per tanggal / rentang tanggal + wajib Kode Persetujuan. Stok dibalikin otomatis.</div>
+</aside>
+
+<main>
 <header>
-  <div class="logo">WAREHOUSE <span>LOCATION</span></div>
-  <nav>
-    <a onclick="setCat(this,'Injection')">Injection</a>
-    <a onclick="setCat(this,'Material')">Material</a>
-    <a onclick="setCat(this,'Finish Good')">Finish Good</a>
-    <a onclick="setCat(this,'Chemical')">Chemical</a>
-    <a onclick="setCat(this,'Critical')">Critical</a>
-    <a onclick="setCat(this,'Progress')">Progress</a>
-    <a onclick="setCat(this,'Model')">Model</a>
-    <a onclick="setCat(this,'History')">History</a>
-  </nav>
+  <div style="font-weight:900;font-size:18px;color:#0f2040">WAREHOUSE <span style="color:#2563eb">LOCATION</span></div>
   <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi" oninput="doSearch(this.value)"></div>
   <button class="btn-login">Log in</button>
 </header>
@@ -74,7 +97,7 @@
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
       <button onclick="stockIn()" style="background:#111;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">+ STOCK IN</button>
       <button onclick="stockOut()" style="background:#fff;border:1px solid #ddd;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">- STOCK OUT</button>
       <span id="msg" style="font-size:13px;color:#166534">Menghubungkan ke Supabase...</span>
@@ -83,20 +106,35 @@
 </div>
 <div class="wrap">
   <h2 id="title">All Location - Trending Material</h2>
-  <div class="tabs">
-    <button class="active" onclick="setCat(this,'All')">All</button>
-    <button onclick="setCat(this,'Injection')">Injection</button>
-    <button onclick="setCat(this,'Material')">Material</button>
-    <button onclick="setCat(this,'Finish Good')">Finish Good</button>
-    <button onclick="setCat(this,'Chemical')">Chemical</button>
-    <button onclick="setCat(this,'Critical')">Critical</button>
-    <button onclick="setCat(this,'Progress')">Progress</button>
-    <button onclick="setCat(this,'Model')">Model</button>
-    <button onclick="setCat(this,'History')">History</button>
+  <div class="card" id="masterCard" style="display:none">
+    <h3>Master - Tambah Item Baru</h3>
+    <p style="font-size:13px;color:#666;margin:6px 0 14px">Item yang ditambah di sini langsung bisa dipakai di ITEM CODE atas. Total master sekarang: <b id="masterCount">0</b></p>
+    <div class="master-row">
+      <div><label style="font-size:11px;font-weight:700;color:#666">ITEM CODE</label><input id="mCode" placeholder="Contoh: RAW-000999"></div>
+      <div><label style="font-size:11px;font-weight:700;color:#666">ITEM DESCRIPTION</label><input id="mDesc" placeholder="Contoh: PLASTIC RESIN PP"></div>
+      <div><label style="font-size:11px;font-weight:700;color:#666">UOM</label><input id="mUom" placeholder="PCE" value="PCE"></div>
+      <button onclick="addMaster()" style="background:#2563eb;color:#fff;border:none;padding:0 18px;height:44px;border-radius:8px;font-weight:800;cursor:pointer">+ TAMBAH MASTER</button>
+    </div>
+    <div id="masterMsg" style="font-size:13px;margin-top:10px;color:#166534"></div>
+    <div style="margin-top:16px;overflow:auto;max-height:320px">
+      <table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th></tr></thead><tbody id="masterTbody"></tbody></table>
+    </div>
   </div>
   <div class="card" id="tableCard">
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
+  </div>
+  <div class="card" id="historyCard" style="display:none">
+    <h3>History - Transaksi STOCK IN / OUT</h3>
+    <p style="font-size:13px;color:#666;margin:6px 0 12px">Kalau ada kesalahan input tanggal berapapun, klik <b>Hapus</b>. Stok otomatis dibalikin (IN dihapus = stok kurang, OUT dihapus = stok nambah lagi).</p>
+    <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+      <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
+      <span id="histCount" style="font-size:13px;color:#666"></span>
+    </div>
+    <table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>ITEM CODE</th><th>KODE RAK</th><th>QTY</th><th>AKSI</th></tr></thead><tbody id="historyTbody"></tbody></table>
+    <div id="historyEmpty" style="padding:20px;text-align:center;color:#888;display:none">Belum ada transaksi.</div>
   </div>
   <div class="card" id="progressCard" style="display:none">
     <h3 style="font-size:20px">Progress Material - Pemasukan vs Pengeluaran</h3>
@@ -113,9 +151,36 @@
     <div id="modelDetail" style="margin-top:16px"></div>
   </div>
 </div>
+</main>
+
+<!-- MODAL RESET PER TANGGAL -->
+<div class="modal-bg" id="resetModal">
+  <div class="modal">
+    <h3 style="color:#991b1b">🗑 Reset Transaction</h3>
+    <p style="font-size:13px;color:#666;margin:8px 0 4px;line-height:1.5">Hapus transaksi di rentang tanggal ini aja. Transaksi di luar tanggal ini <b>tidak</b> kehapus. Stok dibalikin otomatis.</p>
+    <label><input type="checkbox" id="resetAll" onchange="toggleResetAll()" style="width:auto"> Reset SEMUA tanggal (tanpa pilih tanggal)</label>
+    <label>DARI TANGGAL</label>
+    <input type="date" id="resetFrom">
+    <label>SAMPAI TANGGAL</label>
+    <input type="date" id="resetTo">
+    <label>KODE PERSETUJUAN (wajib)</label>
+    <input type="password" id="resetCode" placeholder="Masukkan kode persetujuan">
+    <div style="font-size:12px;color:#888;margin-top:6px">Kode saat ini: <b>RESET123</b> - Bapak bisa ganti di kode program, cari <b>RESET_CODE</b></div>
+    <div id="resetPreview" style="font-size:13px;font-weight:700;margin:12px 0;color:#0f2040">Pilih tanggal dulu...</div>
+    <div id="resetMsg" style="font-size:13px;color:#991b1b;min-height:18px"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button onclick="doResetByDate()" style="flex:1;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;cursor:pointer">YA, RESET</button>
+      <button onclick="closeResetModal()" style="flex:1;background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Batal</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
+
+const RESET_CODE = "WHReset26";
+const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
 async function supaGet(table, query){
   let all = [];
   let offset = 0;
@@ -143,35 +208,36 @@ async function supaPatch(table, query, body){
   if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
   return await res.json();
 }
-
+async function supaDelete(table, query){
+  let res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {method:"DELETE", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
+  if(!res.ok) throw new Error(table+" : "+res.status+" "+await res.text());
+  return true;
+}
 let ITEM_MASTER = {};
 let DATA = [];
 let RACKS_DB = [];
+let TRX_LIST = [];
 let MODELS = ["AT HOME","BJ'S","HSN","LOWES","QVC","SAM'S","WALMART"];
 let TOTAL_IN = 0, TOTAL_OUT = 0;
 let currentCat='All', currentQ='', currentModel='';
-
 function badge(cat){ if(cat==='Material') return '<span class="badge b-mat">Material</span>'; if(cat==='Finish Good') return '<span class="badge b-fg">Finish Good</span>'; if(cat==='Injection') return '<span class="badge b-inj">Injection</span>'; if(cat==='Chemical') return '<span class="badge b-chem">Chemical</span>'; if(cat==='Critical') return '<span class="badge b-crit">Critical</span>'; return '<span class="badge">History</span>'; }
-
-// AREA ganti -> RACK di-filter jadi cuma nama rak di AREA itu aja (Rack A, Rack B, dst)
 function onAreaChange(){
   let area = document.getElementById('inArea').value;
-  let areas = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))].sort();
+  let fromDb = [...new Set(RACKS_DB.map(r=>r.area_group).filter(Boolean))];
+  let areas = [...new Set([...AREA_LIST, ...fromDb])];
+  areas.sort((a,b)=>{ let ia=AREA_LIST.indexOf(a), ib=AREA_LIST.indexOf(b); if(ia===-1&&ib===-1) return a.localeCompare(b); if(ia===-1) return 1; if(ib===-1) return -1; return ia-ib; });
   if(areas.length>0){
     document.getElementById('inArea').innerHTML = areas.map(a=>`<option ${a===area?'selected':''}>${a}</option>`).join('');
     area = document.getElementById('inArea').value;
   }
-  // Ambil nama rack unik di AREA ini aja
   let inArea = RACKS_DB.filter(r => (r.area_group||'') === area);
-  if(inArea.length===0) inArea = RACKS_DB;
-  let rackNames = [...new Set(inArea.map(r=>r.rack_name).filter(Boolean))].sort();
+  let rackNames = [...new Set((inArea.length?inArea:RACKS_DB).map(r=>r.rack_name).filter(Boolean))].sort();
   document.getElementById('inRack').innerHTML = rackNames.map(n=>{
-    let count = inArea.filter(r=>r.rack_name===n).length;
+    let count = inArea.length ? inArea.filter(r=>r.rack_name===n).length : RACKS_DB.filter(r=>r.rack_name===n).length;
     return `<option value="${n}">${n} (${count} kode)</option>`;
   }).join('');
   onRackChange();
 }
-// RACK ganti -> saran KODE RAK cuma dari RACK itu aja, tapi KODE RAK tetap bebas ketik
 function onRackChange(){
   let area = document.getElementById('inArea').value;
   let rackName = document.getElementById('inRack').value;
@@ -179,32 +245,166 @@ function onRackChange(){
   if(list.length===0) list = RACKS_DB.filter(r => (r.rack_name||'')===rackName);
   if(list.length===0) list = RACKS_DB;
   document.getElementById('rackList').innerHTML = list.map(r=>`<option value="${r.code_rack}">`).join('');
-  // Jangan nimpa KODE RAK kalau udah diketik
-  let kodeInput = document.getElementById('inKodeRak');
-  if(!kodeInput.value.trim() && list.length>0){
-    // Biarkan kosong biar Bapak ketik sendiri, jangan auto-isi
-  }
 }
-
 async function loadFromSupabase(){
   try{
     document.getElementById('msg').innerText = 'Menghubungkan ke Supabase... (fetch)';
     RACKS_DB = await supaGet('racks','select=*');
     onAreaChange();
     let master = await supaGet('item_master','select=*');
+    ITEM_MASTER = {};
     master.forEach(m=>{ ITEM_MASTER[m.item_code] = {desc:m.item_name, uom:m.uom}; });
     let stok = await supaGet('stock','select=*&order=created_at.desc');
     DATA = stok.map(s=>({area:s.area, rack:s.rack, code:s.code_rack, item:s.item_code, desc:s.item_desc, uom:s.uom, qty:Number(s.qty), cat:s.category||'Material', model:s.model||'WALMART'}));
-    let trx = await supaGet('stock_transaksi','select=jenis,qty');
-    TOTAL_IN = trx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
-    TOTAL_OUT = trx.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
+    TRX_LIST = await supaGet('stock_transaksi','select=*&order=created_at.desc');
+    TOTAL_IN = TRX_LIST.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
+    TOTAL_OUT = TRX_LIST.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
     document.getElementById('msg').innerText = `Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
     document.getElementById('msg').style.color='#166534';
+    renderMasterList();
   }catch(e){
     document.getElementById('msg').innerText = 'Gagal ke Supabase: ' + e.message;
     document.getElementById('msg').style.color='#991b1b';
   }
   render();
+}
+function renderMasterList(){
+  document.getElementById('masterCount').innerText = Object.keys(ITEM_MASTER).length;
+  let rows = Object.entries(ITEM_MASTER).sort((a,b)=>a[0].localeCompare(b[0]));
+  if(currentQ){ let q=currentQ.toLowerCase(); rows = rows.filter(([code,v])=> (code+' '+v.desc).toLowerCase().includes(q)); }
+  document.getElementById('masterTbody').innerHTML = rows.map(([code,v])=>`<tr><td><b>${code}</b></td><td>${v.desc}</td><td>${v.uom}</td></tr>`).join('');
+}
+async function addMaster(){
+  let code = document.getElementById('mCode').value.trim().toUpperCase();
+  let desc = document.getElementById('mDesc').value.trim().toUpperCase();
+  let uom = document.getElementById('mUom').value.trim().toUpperCase() || 'PCE';
+  let el = document.getElementById('masterMsg');
+  if(!code || !desc){ el.innerText='Isi dulu ITEM CODE dan ITEM DESCRIPTION!'; el.style.color='#991b1b'; return; }
+  if(ITEM_MASTER[code]){ el.innerText=`${code} sudah ada di master!`; el.style.color='#991b1b'; return; }
+  el.innerText='Menyimpan master...';
+  try{
+    await supaPost('item_master', {item_code:code, item_name:desc, uom:uom});
+    ITEM_MASTER[code] = {desc:desc, uom:uom};
+    el.innerText=`Berhasil tambah master ${code} - ${desc} (${uom})`;
+    el.style.color='#166534';
+    document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE';
+    renderMasterList();
+    loadFromSupabase();
+  }catch(e){ el.innerText='Gagal tambah master: '+e.message; el.style.color='#991b1b'; }
+}
+function renderHistory(){
+  let from = document.getElementById('histDateFrom').value;
+  let to = document.getElementById('histDateTo').value;
+  let list = TRX_LIST.slice();
+  if(from) list = list.filter(t=> (t.created_at||'').slice(0,10) >= from);
+  if(to) list = list.filter(t=> (t.created_at||'').slice(0,10) <= to);
+  if(currentQ){ let q=currentQ.toLowerCase(); list = list.filter(t=> (t.item_code+' '+t.code_rack).toLowerCase().includes(q)); }
+  document.getElementById('histCount').innerText = `${list.length} transaksi`;
+  document.getElementById('historyTbody').innerHTML = list.map(t=>{
+    let d = t.created_at ? new Date(t.created_at).toLocaleString('id-ID') : '-';
+    let badgeJenis = t.jenis==='IN' ? '<span class="badge b-fg">STOCK IN</span>' : '<span class="badge b-crit">STOCK OUT</span>';
+    return `<tr><td>${d}</td><td>${badgeJenis}</td><td><b>${t.item_code}</b></td><td>${t.code_rack}</td><td><b>${t.qty}</b></td><td><button class="btn-del" onclick="deleteTrx('${t.id}','${t.jenis}','${t.item_code}','${t.code_rack}',${t.qty})">Hapus</button></td></tr>`;
+  }).join('');
+  document.getElementById('historyEmpty').style.display = list.length ? 'none':'block';
+}
+async function deleteTrx(id, jenis, item, rak, qty){
+  if(!confirm(`Hapus transaksi ${jenis} ${qty} ${item} ke ${rak}?\nStok akan dibalikin otomatis.`)) return;
+  try{
+    document.getElementById('msg').innerText='Menghapus transaksi...';
+    await supaDelete('stock_transaksi','id=eq.'+id);
+    let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
+    let ada = adaArr[0];
+    if(ada){
+      let newQty = jenis==='IN' ? Math.max(0, Number(ada.qty)-Number(qty)) : Number(ada.qty)+Number(qty);
+      await supaPatch('stock','id=eq.'+ada.id, {qty:newQty});
+    }
+    document.getElementById('msg').innerText=`Transaksi ${jenis} ${qty} ${item} berhasil dihapus, stok dibalikin.`;
+    document.getElementById('msg').style.color='#166534';
+    loadFromSupabase();
+  }catch(e){
+    document.getElementById('msg').innerText='Gagal hapus: '+e.message;
+    document.getElementById('msg').style.color='#991b1b';
+  }
+}
+// --- RESET PER TANGGAL + KODE ---
+function openResetModal(){
+  document.getElementById('resetModal').style.display='flex';
+  document.getElementById('resetFrom').value='';
+  document.getElementById('resetTo').value='';
+  document.getElementById('resetCode').value='';
+  document.getElementById('resetAll').checked=false;
+  document.getElementById('resetMsg').innerText='';
+  updateResetPreview();
+}
+function closeResetModal(){ document.getElementById('resetModal').style.display='none'; }
+function toggleResetAll(){
+  let all = document.getElementById('resetAll').checked;
+  document.getElementById('resetFrom').disabled = all;
+  document.getElementById('resetTo').disabled = all;
+  updateResetPreview();
+}
+function getResetTargets(){
+  let all = document.getElementById('resetAll').checked;
+  if(all) return TRX_LIST.slice();
+  let from = document.getElementById('resetFrom').value;
+  let to = document.getElementById('resetTo').value;
+  if(!from || !to) return [];
+  return TRX_LIST.filter(t=>{ let d=(t.created_at||'').slice(0,10); return d>=from && d<=to; });
+}
+function updateResetPreview(){
+  let targets = getResetTargets();
+  let all = document.getElementById('resetAll').checked;
+  let from = document.getElementById('resetFrom').value;
+  let to = document.getElementById('resetTo').value;
+  let el = document.getElementById('resetPreview');
+  if(all) el.innerText = `Akan menghapus SEMUA: ${targets.length} transaksi`;
+  else if(!from || !to) el.innerText = 'Pilih DARI tanggal dan SAMPAI tanggal dulu...';
+  else el.innerText = `Akan menghapus ${targets.length} transaksi dari ${from} s/d ${to}`;
+}
+document.addEventListener('change', e=>{ if(['resetFrom','resetTo'].includes(e.target.id)) updateResetPreview(); });
+async function doResetByDate(){
+  let code = document.getElementById('resetCode').value.trim();
+  let msgEl = document.getElementById('resetMsg');
+  if(code !== RESET_CODE){ msgEl.innerText = 'Kode persetujuan salah! Reset dibatalkan.'; return; }
+  let all = document.getElementById('resetAll').checked;
+  let from = document.getElementById('resetFrom').value;
+  let to = document.getElementById('resetTo').value;
+  if(!all && (!from || !to)){ msgEl.innerText = 'Pilih DARI dan SAMPAI tanggal dulu, atau centang Reset SEMUA.'; return; }
+  let targets = getResetTargets();
+  if(targets.length===0){ msgEl.innerText = 'Tidak ada transaksi di tanggal itu.'; return; }
+  let label = all ? 'SEMUA transaksi' : `transaksi ${from} s/d ${to} (${targets.length} transaksi)`;
+  if(!confirm(`Yakin reset ${label}?\n\nStok akan dibalikin otomatis untuk tanggal itu aja.\nMaster & rak TIDAK dihapus.`)) return;
+  msgEl.innerText = 'Menghapus... jangan tutup halaman...';
+  msgEl.style.color = '#166534';
+  try{
+    // Kumpulin perubahan stok dulu, biar ga bolak-balik patch
+    let stockMap = {};
+    let stokAll = await supaGet('stock','select=*');
+    stokAll.forEach(s=>{ stockMap[s.item_code+'|'+s.code_rack] = s; });
+    for(let t of targets){
+      await supaDelete('stock_transaksi','id=eq.'+t.id);
+      let key = t.item_code+'|'+t.code_rack;
+      let s = stockMap[key];
+      if(s){
+        let cur = Number(s.qty);
+        let next = t.jenis==='IN' ? Math.max(0, cur - Number(t.qty)) : cur + Number(t.qty);
+        s.qty = next;
+      }
+    }
+    // Simpan perubahan stok
+    for(let key in stockMap){
+      let s = stockMap[key];
+      // Cek apakah stok ini kena reset: ada transaksi di targets untuk item+rak ini
+      let kena = targets.some(t=> (t.item_code+'|'+t.code_rack)===key);
+      if(kena) await supaPatch('stock','id=eq.'+s.id, {qty:s.qty});
+    }
+    msgEl.innerText = `Berhasil reset ${targets.length} transaksi.`;
+    document.getElementById('msg').innerText = `Reset berhasil: ${targets.length} transaksi ${all?'semua tanggal':from+' s/d '+to} dihapus, stok dibalikin.`;
+    setTimeout(()=>{ closeResetModal(); loadFromSupabase(); }, 800);
+  }catch(e){
+    msgEl.innerText = 'Gagal reset: '+e.message;
+    msgEl.style.color = '#991b1b';
+  }
 }
 function donutHD(pct, size){
   size = size || 150;
@@ -220,11 +420,19 @@ function donutHD(pct, size){
   </div>`;
 }
 function render(){
-  document.getElementById('tableCard').style.display = (currentCat==='Progress'||currentCat==='Model') ? 'none':'block';
-  document.getElementById('progressCard').style.display = currentCat==='Progress' ? 'block':'none';
-  document.getElementById('modelCard').style.display = currentCat==='Model' ? 'block':'none';
-  if(currentCat==='Progress'){ document.getElementById('title').innerText='Progress - Pemasukan & Pengeluaran'; renderProgress(); return; }
-  if(currentCat==='Model'){ document.getElementById('title').innerText='Model - AT HOME • BJ\'S • HSN • LOWES • QVC • SAM\'S • WALMART'; renderModel(); return; }
+  let isProgress = currentCat==='Progress', isModel = currentCat==='Model', isHistory = currentCat==='History', isMaster = currentCat==='Master';
+  document.getElementById('tableCard').style.display = (isProgress||isModel||isHistory||isMaster) ? 'none':'block';
+  document.getElementById('progressCard').style.display = isProgress ? 'block':'none';
+  document.getElementById('modelCard').style.display = isModel ? 'block':'none';
+  document.getElementById('historyCard').style.display = isHistory ? 'block':'none';
+  document.getElementById('masterCard').style.display = isMaster ? 'block':'none';
+  document.querySelectorAll('aside a').forEach(a=>a.classList.remove('active'));
+  let nav = document.getElementById('nav-'+currentCat);
+  if(nav) nav.classList.add('active');
+  if(isProgress){ document.getElementById('title').innerText='Progress - Pemasukan & Pengeluaran'; renderProgress(); return; }
+  if(isModel){ document.getElementById('title').innerText='Model - AT HOME • BJ\'S • HSN • LOWES • QVC • SAM\'S • WALMART'; renderModel(); return; }
+  if(isHistory){ document.getElementById('title').innerText='History - Transaksi STOCK IN / OUT'; renderHistory(); return; }
+  if(isMaster){ document.getElementById('title').innerText='Master - Tambah Item Baru'; renderMasterList(); return; }
   let f = DATA.filter(d => (currentCat==='All' || d.cat===currentCat));
   if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d => (d.code+' '+d.item+' '+d.desc).toLowerCase().includes(q)); }
   document.getElementById('title').innerText = currentCat==='All' ? 'All Location - Trending Material' : currentCat + ' - ' + f.length + ' item';
@@ -252,8 +460,7 @@ function renderModel(){
 function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(el && el.parentElement.classList.contains('tabs')) el.classList.add('active');
-  let areaMap = {'Injection':'INJECTION','Material':'MATERIAL','Finish Good':'FINISH GOOD','Chemical':'CHEMICAL','Critical':'CRITICAL'};
+  let areaMap = {'Injection':'Injection','Material':'Material','Finish Good':'Finish Good','Chemical':'Chemical','Critical':'Critical'};
   if(areaMap[cat]){
     let sel = document.getElementById('inArea');
     let want = areaMap[cat];
@@ -265,7 +472,7 @@ function setCat(el,cat){
   }
   render();
 }
-function doSearch(v){ currentQ=v; if(currentCat==='Progress'||currentCat==='Model') currentCat='All'; render(); }
+function doSearch(v){ currentQ=v; render(); }
 function autoFill(code){
   code = code.trim().toUpperCase();
   let m = ITEM_MASTER[code];
