@@ -29,7 +29,7 @@
   .hero-box label,.form-label{display:block;height:16px;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-box input,.hero-box select,.master-input{display:block;width:100%;height:44px;padding:0 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
   .hero-box input:focus,.hero-box select:focus,.master-input:focus{box-shadow:0 0 0 2px rgba(6,182,212,.25)}
-  .one-row{display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr 1.6fr 0.6fr 0.7fr;gap:10px;align-items:start}
+  .one-row{display:grid;grid-template-columns:1fr 1.1fr 0.9fr 1fr 1.4fr 0.55fr 0.8fr 0.6fr;gap:10px;align-items:start}
   .wrap{padding:20px 24px 40px}
   .wrap h2{font-size:17px;margin-bottom:12px;font-weight:800;color:#0f2040}
   .card h3{font-size:16px;font-weight:800;color:#0f2040}
@@ -101,6 +101,7 @@
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
+      <div><label>MODEL</label><select id="inModel"><option>WALMART</option><option>AT HOME</option><option>BJ'S</option><option>HSN</option><option>LOWES</option><option>QVC</option><option>SAM'S</option></select></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -183,7 +184,6 @@
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
 const RESET_CODE = "WHReset27";
-// URUTAN SAMA: sidebar kiri = dropdown AREA
 const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
 function normArea(a){ return (a||'').trim().toLowerCase(); }
 function titleArea(a){
@@ -342,7 +342,7 @@ function renderHistory(){
   if(currentQ){ let q=currentQ.toLowerCase(); list = list.filter(t=> (t.item_code+' '+t.code_rack).toLowerCase().includes(q)); }
   document.getElementById('histCount').innerText = `${list.length} transaksi`;
   document.getElementById('historyTbody').innerHTML = list.map(t=>{
-    let d = t.created_at ? new Date(t.created_at).toLocaleString('id-ID') : '-';
+    let d = t.created_at ? new Date(t.created_at).toLocaleString('id-ID', {timeZone:'Asia/Jakarta'}) : '-';
     let badgeJenis = t.jenis==='IN' ? '<span class="badge b-fg">STOCK IN</span>' : '<span class="badge b-crit">STOCK OUT</span>';
     return `<tr><td>${d}</td><td>${badgeJenis}</td><td><b>${t.item_code}</b></td><td>${t.code_rack}</td><td><b>${t.qty}</b></td><td><button class="btn-del" onclick="deleteTrx('${t.id}','${t.jenis}','${t.item_code}','${t.code_rack}',${t.qty})">Hapus</button></td></tr>`;
   }).join('');
@@ -497,7 +497,6 @@ function renderModel(){
 function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
-  // Semua AREA sekarang bisa diklik dari sidebar, AREA atas ikut berubah
   if(AREA_LIST.includes(cat)){
     let sel = document.getElementById('inArea');
     let has = [...sel.options].some(o=>o.value===cat);
@@ -520,6 +519,7 @@ async function doStock(jenis){
   const qty=Number(document.getElementById('inQty').value||0);
   const item=document.getElementById('inItemCode').value.trim().toUpperCase();
   const rak=document.getElementById('inKodeRak').value.trim().toUpperCase();
+  const model=document.getElementById('inModel').value;
   if(!item || !rak || !qty){ document.getElementById('msg').innerText='Isi dulu KODE RAK, ITEM CODE, dan QTY!'; document.getElementById('msg').style.color='#991b1b'; return; }
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
@@ -527,16 +527,15 @@ async function doStock(jenis){
     let found = RACKS_DB.find(r=> (r.code_rack||'').toUpperCase()===rak);
     let rackName = found ? found.rack_name : document.getElementById('inRack').value;
     let rackArea = found ? (titleArea(found.area_group) || document.getElementById('inArea').value) : document.getElementById('inArea').value;
-    // 1 KODE RAK bisa banyak ITEM CODE: cari yang ITEM + RAK-nya sama persis
     let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada = adaArr[0];
     if(ada){
       let newQty = jenis==='IN' ? Number(ada.qty)+qty : Math.max(0, Number(ada.qty)-qty);
-      await supaPatch('stock','id=eq.'+ada.id, {qty:newQty});
+      await supaPatch('stock','id=eq.'+ada.id, {qty:newQty, model:model});
     } else {
-      await supaPost('stock', {area:rackArea, rack:rackName, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:rackArea, model:'WALMART'});
+      await supaPost('stock', {area:rackArea, rack:rackName, code_rack:rak, item_code:item, item_desc:document.getElementById('inDesc').value, uom:document.getElementById('inUom').value||'PCE', qty: jenis==='IN'?qty:0, category:rackArea, model:model});
     }
-    document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - tersimpan di Supabase`;
+    document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - Model: ${model} - tersimpan di Supabase`;
     document.getElementById('msg').style.color='#166534';
     loadFromSupabase();
   }catch(e){
