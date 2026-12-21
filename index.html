@@ -84,11 +84,11 @@
   <hr>
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
- <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0 4px">
-  <button class="btn-aksi" onclick="exportStockExcel()" style="width:100%">⬇ Export Stok Excel</button>
-  <button class="btn-aksi" onclick="hapusStokNol()" style="width:100%">🗑 Hapus Stok</button>
+<div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0">
+  <button class="btn-aksi" onclick="exportStockExcel()" style="width:100%;padding:10px 12px;border-radius:10px;font-size:14px;text-align:left">⬇ Export Stok Excel</button>
+  <button class="btn-aksi" onclick="hapusStokNol()" style="width:100%;padding:10px 12px;border-radius:10px;font-size:14px;text-align:left">🗑 Hapus Stok 0</button>
 </div>
-  <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
+ <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
   <button class="btn-reset" onclick="openResetModal()">🗑 Reset Transaction</button>
 </aside>
@@ -135,8 +135,7 @@
     <div style="margin-top:16px;overflow:auto;max-height:320px"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table></div>
   </div>
   <div class="card" id="tableCard">
-<div style="display:flex;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><button class="btn-aksi" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
-<button class="btn-aksi" onclick="hapusStokNol()">🗑 Hapus Stok 0</button><span style="font-size:13px;color:#666">Stok saat ini. Klik tombol hijau untuk download Excel.</span></div>    <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
+    <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
   <div class="card" id="historyCard" style="display:none">
