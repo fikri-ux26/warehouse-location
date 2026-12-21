@@ -84,6 +84,10 @@
   <hr>
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
+ <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0 4px">
+  <button class="btn-aksi" onclick="exportStockExcel()" style="width:100%">⬇ Export Stok Excel</button>
+  <button class="btn-aksi" onclick="hapusStokNol()" style="width:100%">🗑 Hapus Stok</button>
+</div>
   <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
   <button class="btn-reset" onclick="openResetModal()">🗑 Reset Transaction</button>
