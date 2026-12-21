@@ -357,8 +357,7 @@ async function doResetByDate(){
   try{
     let stockMap={}; let stokAll=await supaGet('stock','select=*'); stokAll.forEach(s=>{ stockMap[s.item_code+'|'+s.code_rack]=s; });
     for(let t of targets){ await supaDelete('stock_transaksi','id=eq.'+t.id); let key=t.item_code+'|'+t.code_rack; let s=stockMap[key]; if(s){ let cur=Number(s.qty); let next=t.jenis==='IN'?Math.max(0,cur-Number(t.qty)):cur+Number(t.qty); s.qty=next; } }
-    for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_code+'|'+t.code_rack)===key); if(kena) await supaPatch('stock','id=eq.'+s.id,{qty:s.qty}); }
-    msgEl.innerText=`Berhasil reset ${targets.length} transaksi.`; document.getElementById('msg').innerText=`Reset berhasil: ${targets.length} transaksi ${all?'semua tanggal':from+' s/d '+to} dihapus, stok dibalikin.`;
+for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_code+'|'+t.code_rack)===key); if(kena){ if(s.qty<=0){ await supaDelete('stock','id=eq.'+s.id); } else { await supaPatch('stock','id=eq.'+s.id,{qty:s.qty}); } } }    msgEl.innerText=`Berhasil reset ${targets.length} transaksi.`; document.getElementById('msg').innerText=`Reset berhasil: ${targets.length} transaksi ${all?'semua tanggal':from+' s/d '+to} dihapus, stok dibalikin.`;
     setTimeout(()=>{ closeResetModal(); loadFromSupabase(); },800);
   }catch(e){ showError('Gagal reset: '+e.message); }
 }
