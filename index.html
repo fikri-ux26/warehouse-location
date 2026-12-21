@@ -129,9 +129,7 @@
     <div style="margin-top:16px;overflow:auto;max-height:320px"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table></div>
   </div>
   <div class="card" id="tableCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:13px;color:#666">Stok saat ini. Klik tombol hijau untuk download Excel.</span><button class="btn-export" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
-<button onclick="hapusStokNol()" style="background:#fee2e2;color:#991b1b;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px">🗑 Hapus Stok 0</button></div>
-    <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
+<div style="display:flex;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><button class="btn-export" onclick="exportStockExcel()">⬇ Export Stok Excel</button><button onclick="hapusStokNol()" style="background:#fee2e2;color:#991b1b;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px">🗑 Hapus Stok 0</button><span style="font-size:13px;color:#666">Stok saat ini. Klik tombol hijau untuk download Excel.</span></div>    <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
   <div class="card" id="historyCard" style="display:none">
