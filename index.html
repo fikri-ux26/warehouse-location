@@ -129,7 +129,8 @@
     <div style="margin-top:16px;overflow:auto;max-height:320px"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table></div>
   </div>
   <div class="card" id="tableCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:13px;color:#666">Stok saat ini. Klik tombol hijau untuk download Excel.</span><button class="btn-export" onclick="exportStockExcel()">⬇ Export Stok Excel</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:13px;color:#666">Stok saat ini. Klik tombol hijau untuk download Excel.</span><button class="btn-export" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
+<button onclick="hapusStokNol()" style="background:#fee2e2;color:#991b1b;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px">🗑 Hapus Stok 0</button></div>
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
@@ -205,6 +206,19 @@ function exportStockExcel(){
   let rows = DATA.map(d=> [d.area,d.rack,d.code,d.item,d.desc,d.uom,d.qty,d.cat,d.model||'']);
   let t = new Date().toISOString().slice(0,10);
   downloadCSV('Stok_Warehouse_'+t+'.csv', headers, rows);
+}
+ async function hapusStokNol(){
+  let nol = DATA.filter(d=>Number(d.qty)<=0);
+  if(nol.length===0){ alert('Udah bersih, ga ada stok 0'); return; }
+  if(!confirm(`Hapus ${nol.length} baris stok yang QTY-nya 0?\nMaster & transaksi ga ikut kehapus.`)) return;
+  try{
+    for(let d of nol){
+      let adaArr = await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(d.item)+'&code_rack=eq.'+encodeURIComponent(d.code));
+      if(adaArr[0]) await supaDelete('stock','id=eq.'+adaArr[0].id);
+    }
+    alert('Beres, stok 0 udah kehapus');
+    loadFromSupabase();
+  }catch(e){ showError('Gagal hapus stok 0: '+e.message); }
 }
 function exportTrxExcel(){
   let from=document.getElementById('histDateFrom').value; let to=document.getElementById('histDateTo').value;
