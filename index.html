@@ -144,16 +144,17 @@
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
   <div class="card" id="historyCard" style="display:none">
-    <p style="font-size:13px;color:#666;margin:6px 0 12px">Kalau ada kesalahan input tanggal berapapun, klik <b>Hapus</b>. Stok otomatis dibalikin. Model udah ikut ke-save di transaksi ini. Data tidak dihapus, cuma ditampilkan 20 per halaman.</p>
+    <p style="font-size:13px;color:#666;margin:6px 0 12px">Default nampilin <b>HARI INI</b> aja biar enteng. Kalau hari ini 100 transaksi = 5 halaman x 20. Besok otomatis kosong lagi mulai halaman 1. Data lama tidak dihapus, ganti tanggal / klik Semua Tanggal buat liat yang lama.</p>
     <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
       <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="histPage=1;renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
       <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="histPage=1;renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <button onclick="setHistToday()" style="padding:8px 12px;border:none;background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e);color:#fff;border-radius:8px;cursor:pointer;font-weight:700">📅 Hari Ini</button>
       <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';histPage=1;renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
       <button class="btn-export" onclick="exportTrxExcel()">⬇ Export Transaksi Excel</button>
       <span id="histCount" style="font-size:13px;color:#666"></span>
     </div>
     <table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>ITEM CODE</th><th>KODE RAK</th><th>MODEL</th><th>QTY</th><th>AKSI</th></tr></thead><tbody id="historyTbody"></tbody></table>
-    <div id="historyEmpty" style="padding:20px;text-align:center;color:#888;display:none">Belum ada transaksi.</div>
+    <div id="historyEmpty" style="padding:20px;text-align:center;color:#888;display:none">Belum ada transaksi hari ini.</div>
     <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap">
       <button id="histPrev" onclick="histPrev()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">‹ Sebelumnya</button>
       <span id="histPageInfo" style="font-size:13px;font-weight:700;color:#0f2040">Halaman 1</span>
@@ -296,6 +297,18 @@ let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART","UNKNOWN"];
 let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
 let histPage=1, histPerPage=20;
+function getTodayWIB(){
+  let now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
+  let y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,'0'), d=String(now.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+d;
+}
+function setHistToday(){
+  let today=getTodayWIB();
+  let f=document.getElementById('histDateFrom'); let t=document.getElementById('histDateTo');
+  if(f) f.value=today; if(t) t.value=today;
+  histPage=1;
+  if(currentCat==='History') renderHistory();
+}
 function badge(cat){
   cat = cat || 'Material';
   let colors = {
@@ -457,6 +470,7 @@ function renderModel(){
 function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
+  if(cat==='History'){ setHistToday(); }
   if(AREA_LIST.includes(cat)){ let sel=document.getElementById('inArea'); let has=[...sel.options].some(o=>o.value===cat); if(has) sel.value=cat; onAreaChange(); document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value=''; }
   render();
 }
@@ -521,6 +535,7 @@ async function doStock(jenis){
   }catch(e){ showError('Gagal simpan: '+e.message); showToast('Gagal simpan - '+e.message,'error'); }
 }
 onModelChange();
+setHistToday();
 loadFromSupabase();
 </script>
 </body>
