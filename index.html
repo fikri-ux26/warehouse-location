@@ -25,6 +25,8 @@
   .btn-export{background:#16a34a;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px}
   .btn-export:hover{background:#15803d}
 .btn-aksi{display:block;width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:700;padding:10px 12px;border:none;border-radius:10px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e)}.btn-aksi:active{background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e);transform:scale(0.97)}
+  .hist-filter-btn{padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600;color:#334155}
+  .hist-filter-btn.active{border:none;background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e);color:#fff;font-weight:700}
   #toast{position:fixed;top:20px;right:20px;z-index:99999;padding:14px 20px;border-radius:10px;color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,.25);opacity:0;transform:translateY(-20px);transition:.3s;pointer-events:none;max-width:90%}
   #toast.show{opacity:1;transform:translateY(0)}
   #toast.success{background:linear-gradient(90deg,#16a34a,#22c55e)}
@@ -40,6 +42,7 @@
 .one-row{display:grid;grid-template-columns:1fr 1fr 0.9fr 1fr 1.2fr 0.5fr 0.9fr 1fr 1fr;gap:10px;align-items:start}
  .wrap{padding:20px 24px 40px}
   .wrap h2{font-size:17px;margin-bottom:12px;font-weight:800;color:#0f2040}
+  #title{display:none}
   .card h3{font-size:16px;font-weight:800;color:#0f2040}
   .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:auto;margin-bottom:16px}
   table{width:100%;border-collapse:collapse;min-width:640px}
@@ -90,8 +93,8 @@
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
 <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0">
-  <button class="btn-aksi" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
-  <button class="btn-aksi" onclick="hapusStokNol()">🗑 Hapus Stok 0</button>
+  <button class="btn-aksi" onclick="exportStockExcel()">Export Stok Excel</button>
+  <button class="btn-aksi" onclick="hapusStokNol()">Hapus Stok 0</button>
 </div>
  <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
@@ -142,14 +145,19 @@
   <div class="card" id="tableCard">
     <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <button id="stockPrev" onclick="stockPrev()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">‹ Sebelumnya</button>
+      <span id="stockPageInfo" style="font-size:13px;font-weight:700;color:#0f2040">Halaman 1</span>
+      <button id="stockNext" onclick="stockNext()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">Berikutnya ›</button>
+    </div>
   </div>
   <div class="card" id="historyCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 12px">Default nampilin <b>HARI INI</b> aja biar enteng. Kalau hari ini 100 transaksi = 5 halaman x 20. Besok otomatis kosong lagi mulai halaman 1. Data lama tidak dihapus, ganti tanggal / klik Semua Tanggal buat liat yang lama.</p>
     <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
-      <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="histPage=1;renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
-      <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="histPage=1;renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
-      <button onclick="setHistToday()" style="padding:8px 12px;border:none;background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e);color:#fff;border-radius:8px;cursor:pointer;font-weight:700">📅 Hari Ini</button>
-      <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';histPage=1;renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
+      <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="histPage=1;updateHistBtn('');renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="histPage=1;updateHistBtn('');renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <button id="histBtnToday" class="hist-filter-btn active" onclick="setHistToday()">📅 Hari Ini</button>
+      <button id="histBtnAll" class="hist-filter-btn" onclick="showAllHist()">Semua Tanggal</button>
       <button class="btn-export" onclick="exportTrxExcel()">⬇ Export Transaksi Excel</button>
       <span id="histCount" style="font-size:13px;color:#666"></span>
     </div>
@@ -200,7 +208,7 @@ const MODEL_CODES = {
   "QVC": ["SL#26721"],
   "LOWES": ["SD#25019","SL#23048","SL#24092","SL#25011"],
   "AT HOME": ["SL#24022"],
-  "SAM'S": ["SL#25015","SL#25080","SL#25114","SL#26090"],
+  "SAM'S": ["SD#25015","SL#25080","SL#25114","SL#26090"],
   "HSN": ["SL#25834B"],
   "BJ'S": ["SL#26032"],
   "WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"],
@@ -297,18 +305,34 @@ let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART","UNKNOWN"];
 let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
 let histPage=1, histPerPage=20;
+let stockPage=1, stockPerPage=20;
 function getTodayWIB(){
   let now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
   let y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,'0'), d=String(now.getDate()).padStart(2,'0');
   return y+'-'+m+'-'+d;
+}
+function updateHistBtn(mode){
+  let t=document.getElementById('histBtnToday'); let a=document.getElementById('histBtnAll');
+  if(t) t.classList.toggle('active',mode==='today');
+  if(a) a.classList.toggle('active',mode==='all');
 }
 function setHistToday(){
   let today=getTodayWIB();
   let f=document.getElementById('histDateFrom'); let t=document.getElementById('histDateTo');
   if(f) f.value=today; if(t) t.value=today;
   histPage=1;
+  updateHistBtn('today');
   if(currentCat==='History') renderHistory();
 }
+function showAllHist(){
+  document.getElementById('histDateFrom').value='';
+  document.getElementById('histDateTo').value='';
+  histPage=1;
+  updateHistBtn('all');
+  renderHistory();
+}
+function stockPrev(){ if(stockPage>1){ stockPage--; render(); } }
+function stockNext(){ stockPage++; render(); }
 function badge(cat){
   cat = cat || 'Material';
   let colors = {
@@ -443,9 +467,16 @@ function render(){
   if(isMaster){ document.getElementById('title').innerText='Master - Tambah / Hapus Item'; renderMasterList(); return; }
   let f=DATA.filter(d=>(currentCat==='All'||normArea(d.cat)===normArea(currentCat)||normArea(d.area)===normArea(currentCat)));
   if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d=>(d.code+' '+d.item+' '+d.desc+' '+(d.model||'')).toLowerCase().includes(q)); }
-  document.getElementById('title').innerText=currentCat==='All'?'All Location - Trending Material':currentCat+' - '+f.length+' item';
-  document.getElementById('tbody').innerHTML=f.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc} ${d.model?`<br><span style="font-size:11px;color:#2563eb;font-weight:700">${d.model}</span>`:''}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
+  let stockTotalPages=Math.max(1,Math.ceil(f.length/stockPerPage));
+  if(stockPage>stockTotalPages) stockPage=stockTotalPages;
+  if(stockPage<1) stockPage=1;
+  let stockStart=(stockPage-1)*stockPerPage;
+  let stockList=f.slice(stockStart,stockStart+stockPerPage);
+  document.getElementById('tbody').innerHTML=stockList.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc} ${d.model?`<br><span style="font-size:11px;color:#2563eb;font-weight:700">${d.model}</span>`:''}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
   document.getElementById('empty').style.display=f.length?'none':'block';
+  document.getElementById('stockPageInfo').innerText=`Halaman ${stockPage} dari ${stockTotalPages} - ${f.length} item`;
+  document.getElementById('stockPrev').disabled=stockPage<=1;
+  document.getElementById('stockNext').disabled=stockPage>=stockTotalPages;
 }
 function renderProgress(){
   let total=TOTAL_IN+TOTAL_OUT; let pIn=total?Math.round(TOTAL_IN/total*100):0; let pOut=total?100-pIn:0; let pStok=TOTAL_IN?Math.round((TOTAL_IN-TOTAL_OUT)/TOTAL_IN*100):0;
@@ -470,12 +501,13 @@ function renderModel(){
 function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
+  stockPage=1;
   if(cat==='History'){ setHistToday(); }
   if(AREA_LIST.includes(cat)){ let sel=document.getElementById('inArea'); let has=[...sel.options].some(o=>o.value===cat); if(has) sel.value=cat; onAreaChange(); document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value=''; }
   render();
 }
 function doSearch(v){
-  currentQ=v; histPage=1;
+  currentQ=v; histPage=1; stockPage=1;
   render();
   if(v && v.trim().length>=2){
     let q=v.toLowerCase();
