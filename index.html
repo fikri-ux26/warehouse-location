@@ -90,8 +90,8 @@
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
 <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0">
-  <button class="btn-aksi" onclick="exportStockExcel()">Export Stok Excel</button>
-  <button class="btn-aksi" onclick="hapusStokNol()">Hapus Stok 0</button>
+  <button class="btn-aksi" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
+  <button class="btn-aksi" onclick="hapusStokNol()">🗑 Hapus Stok 0</button>
 </div>
  <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
@@ -144,16 +144,21 @@
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
   </div>
   <div class="card" id="historyCard" style="display:none">
-    <p style="font-size:13px;color:#666;margin:6px 0 12px">Kalau ada kesalahan input tanggal berapapun, klik <b>Hapus</b>. Stok otomatis dibalikin. Model udah ikut ke-save di transaksi ini.</p>
+    <p style="font-size:13px;color:#666;margin:6px 0 12px">Kalau ada kesalahan input tanggal berapapun, klik <b>Hapus</b>. Stok otomatis dibalikin. Model udah ikut ke-save di transaksi ini. Data tidak dihapus, cuma ditampilkan 20 per halaman.</p>
     <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
-      <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
-      <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
-      <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
+      <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="histPage=1;renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <label style="font-size:13px">Sampai: <input type="date" id="histDateTo" onchange="histPage=1;renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
+      <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';histPage=1;renderHistory()" style="padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600">Semua Tanggal</button>
       <button class="btn-export" onclick="exportTrxExcel()">⬇ Export Transaksi Excel</button>
       <span id="histCount" style="font-size:13px;color:#666"></span>
     </div>
     <table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>ITEM CODE</th><th>KODE RAK</th><th>MODEL</th><th>QTY</th><th>AKSI</th></tr></thead><tbody id="historyTbody"></tbody></table>
     <div id="historyEmpty" style="padding:20px;text-align:center;color:#888;display:none">Belum ada transaksi.</div>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <button id="histPrev" onclick="histPrev()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">‹ Sebelumnya</button>
+      <span id="histPageInfo" style="font-size:13px;font-weight:700;color:#0f2040">Halaman 1</span>
+      <button id="histNext" onclick="histNext()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">Berikutnya ›</button>
+    </div>
   </div>
   <div class="card" id="progressCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 4px">Dihitung dari tabel stock_transaksi di Supabase.</p>
@@ -197,8 +202,8 @@ const MODEL_CODES = {
   "SAM'S": ["SL#25015","SL#25080","SL#25114","SL#26090"],
   "HSN": ["SL#25834B"],
   "BJ'S": ["SL#26032"],
-"WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"],
-"UNKNOWN": ["-"]
+  "WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"],
+  "UNKNOWN": ["-"]
 };
 function showToast(msg,type){
   const t=document.getElementById('toast');
@@ -288,8 +293,9 @@ async function supaDelete(table, query){
 }
 let ITEM_MASTER={}; let DATA=[]; let RACKS_DB=[]; let TRX_LIST=[];
 let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART","UNKNOWN"];
- let TOTAL_IN=0, TOTAL_OUT=0;
+let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
+let histPage=1, histPerPage=20;
 function badge(cat){
   cat = cat || 'Material';
   let colors = {
@@ -359,14 +365,29 @@ async function deleteMaster(codeFromTable){
   try{ await supaDelete('item_master','item_code=eq.'+encodeURIComponent(code)); delete ITEM_MASTER[code]; el.innerText=`Berhasil hapus master ${code}`; el.style.color='#166534'; document.getElementById('mCode').value=''; document.getElementById('mDesc').value=''; document.getElementById('mUom').value='PCE'; renderMasterList(); }catch(e){ showError('Gagal hapus master: '+e.message); }
 }
 function renderMasterList(){ document.getElementById('masterCount').innerText=Object.keys(ITEM_MASTER).length; let rows=Object.entries(ITEM_MASTER).sort((a,b)=>a[0].localeCompare(b[0])); if(currentQ){ let q=currentQ.toLowerCase(); rows=rows.filter(([code,v])=>(code+' '+v.desc).toLowerCase().includes(q)); } document.getElementById('masterTbody').innerHTML=rows.map(([code,v])=>`<tr><td><b>${code}</b></td><td>${v.desc}</td><td>${v.uom}</td><td><button class="btn-del" onclick="deleteMaster('${code}')">Hapus</button></td></tr>`).join(''); }
-function renderHistory(){
+function getHistFiltered(){
   let from=document.getElementById('histDateFrom').value; let to=document.getElementById('histDateTo').value; let list=TRX_LIST.slice();
-  if(from) list=list.filter(t=>(t.created_at||'').slice(0,10)>=from); if(to) list=list.filter(t=>(t.created_at||'').slice(0,10)<=to);
+  if(from) list=list.filter(t=>(t.created_at||'').slice(0,10)>=from);
+  if(to) list=list.filter(t=>(t.created_at||'').slice(0,10)<=to);
   if(currentQ){ let q=currentQ.toLowerCase(); list=list.filter(t=>(t.item_code+' '+t.code_rack+' '+(t.model||'')).toLowerCase().includes(q)); }
-  document.getElementById('histCount').innerText=`${list.length} transaksi`;
-  document.getElementById('historyTbody').innerHTML=list.map(t=>{ let d=t.created_at?new Date(t.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-'; let badgeJenis=t.jenis==='IN'?'<span class="badge b-fg">STOCK IN</span>':'<span class="badge b-crit">STOCK OUT</span>'; return `<tr><td>${d}</td><td>${badgeJenis}</td><td><b>${t.item_code}</b></td><td>${t.code_rack}</td><td><b style="color:#2563eb">${t.model||'-'}</b></td><td><b>${t.qty}</b></td><td><button class="btn-del" onclick="deleteTrx('${t.id}','${t.jenis}','${t.item_code}','${t.code_rack}',${t.qty})">Hapus</button></td></tr>`; }).join('');
-  document.getElementById('historyEmpty').style.display=list.length?'none':'block';
+  return list;
 }
+function renderHistory(){
+  let list=getHistFiltered();
+  let totalPages=Math.max(1,Math.ceil(list.length/histPerPage));
+  if(histPage>totalPages) histPage=totalPages;
+  if(histPage<1) histPage=1;
+  let start=(histPage-1)*histPerPage;
+  let pageList=list.slice(start,start+histPerPage);
+  document.getElementById('histCount').innerText=`${list.length} transaksi - Halaman ${histPage} dari ${totalPages}`;
+  document.getElementById('histPageInfo').innerText=`Halaman ${histPage} dari ${totalPages}`;
+  document.getElementById('historyTbody').innerHTML=pageList.map(t=>{ let d=t.created_at?new Date(t.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-'; let badgeJenis=t.jenis==='IN'?'<span class="badge b-fg">STOCK IN</span>':'<span class="badge b-crit">STOCK OUT</span>'; return `<tr><td>${d}</td><td>${badgeJenis}</td><td><b>${t.item_code}</b></td><td>${t.code_rack}</td><td><b style="color:#2563eb">${t.model||'-'}</b></td><td><b>${t.qty}</b></td><td><button class="btn-del" onclick="deleteTrx('${t.id}','${t.jenis}','${t.item_code}','${t.code_rack}',${t.qty})">Hapus</button></td></tr>`; }).join('');
+  document.getElementById('historyEmpty').style.display=list.length?'none':'block';
+  document.getElementById('histPrev').disabled=histPage<=1;
+  document.getElementById('histNext').disabled=histPage>=totalPages;
+}
+function histPrev(){ if(histPage>1){ histPage--; renderHistory(); } }
+function histNext(){ let totalPages=Math.max(1,Math.ceil(getHistFiltered().length/histPerPage)); if(histPage<totalPages){ histPage++; renderHistory(); } }
 async function deleteTrx(id,jenis,item,rak,qty){
   if(!confirm(`Hapus transaksi ${jenis} ${qty} ${item} ke ${rak}?\nStok akan dibalikin otomatis.`)) return;
   try{ document.getElementById('msg').innerText='Menghapus transaksi...'; await supaDelete('stock_transaksi','id=eq.'+id); let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak)); let ada=adaArr[0]; if(ada){ let newQty=jenis==='IN'?Math.max(0,Number(ada.qty)-Number(qty)):Number(ada.qty)+Number(qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty}); } document.getElementById('msg').innerText=`Transaksi ${jenis} ${qty} ${item} berhasil dihapus, stok dibalikin.`; document.getElementById('msg').style.color='#166534'; loadFromSupabase(); }catch(e){ showError('Gagal hapus: '+e.message); }
@@ -440,13 +461,13 @@ function setCat(el,cat){
   render();
 }
 function doSearch(v){
-  currentQ=v;
+  currentQ=v; histPage=1;
   render();
   if(v && v.trim().length>=2){
     let q=v.toLowerCase();
     let f=DATA.filter(d=>(currentCat==='All'||normArea(d.cat)===normArea(currentCat)||normArea(d.area)===normArea(currentCat)));
     f=f.filter(d=>(d.code+' '+d.item+' '+d.desc+' '+(d.model||'')).toLowerCase().includes(q));
-    if(f.length===0) showToast('Stock Not Found - "'+v.trim().toUpperCase()+'" tidak ada stoknya','error');
+    if(f.length===0 && currentCat!=='History') showToast('Stock Not Found - "'+v.trim().toUpperCase()+'" tidak ada stoknya','error');
   }
 }
 function autoFill(code){
