@@ -114,7 +114,7 @@
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
-      <div><label>MODEL</label><select id="inModel" onchange="onModelChange()"><option>QVC</option><option>LOWES</option><option>AT HOME</option><option>SAM'S</option><option>HSN</option><option>BJ'S</option><option selected>WALMART</option></select></div>
+      <div><label>MODEL</label><select id="inModel" onchange="onModelChange()"><option>QVC</option><option>LOWES</option><option>AT HOME</option><option>SAM'S</option><option>HSN</option><option>BJ'S</option><option selected>WALMART</option><option>UNKNOWN</option></select></div>
       <div><label>KODE MODEL - SL# / MD# / SD#</label><select id="inModelCode"></select></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
@@ -197,7 +197,8 @@ const MODEL_CODES = {
   "SAM'S": ["SL#25015","SL#25080","SL#25114","SL#26090"],
   "HSN": ["SL#25834B"],
   "BJ'S": ["SL#26032"],
-  "WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"]
+"WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"],
+"UNKNOWN": ["-"]
 };
 function showToast(msg,type){
   const t=document.getElementById('toast');
@@ -286,8 +287,8 @@ async function supaDelete(table, query){
   return true;
 }
 let ITEM_MASTER={}; let DATA=[]; let RACKS_DB=[]; let TRX_LIST=[];
-let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART"];
-let TOTAL_IN=0, TOTAL_OUT=0;
+let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART","UNKNOWN"];
+ let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
 function badge(cat){
   cat = cat || 'Material';
