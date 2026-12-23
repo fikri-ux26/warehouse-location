@@ -7,7 +7,10 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
   body{background:#f8f9fb;color:#1a1a2e;display:flex;min-height:100vh}
-  aside{width:230px;flex-shrink:0;background:#fff;color:#222;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid #eef2f7}
+  aside{width:230px;flex-shrink:0;background:#fff;color:#222;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid #eef2f7;transition:margin-left .25s, transform .25s}
+  body.sidebar-hidden aside{margin-left:-230px}
+  #sidebarOverlay{display:none}
+  body.sidebar-open #sidebarOverlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90}
   aside .logo{font-weight:900;font-size:19px;line-height:1.1;padding:4px 8px 16px;color:#0f2040}
   aside .logo span{background:linear-gradient(90deg,#2563eb,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
   aside .cap{font-size:11px;font-weight:800;letter-spacing:1px;color:#94a3b8;padding:10px 8px 6px}
@@ -58,7 +61,13 @@
   .b-mat{background:#dbeafe;color:#1e40af}.b-fg{background:#dcfce7;color:#166534}.b-chem{background:#fef9c3;color:#854d0e}.b-crit{background:#fee2e2;color:#991b1b}.b-inj{background:#ede9fe;color:#6d28d9}
   .btn-del{background:#fee2e2;color:#991b1b;border:none;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
   .hd-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin:16px 0 22px}
-  .hd-card{background:#fff;border:1px solid #eef2f7;border-radius:22px;padding:24px 16px;text-align:center;box-shadow:0 10px 30px rgba(37,99,235,.08)}
+  .hd-card{background:#fff;border:1px solid #eef2f7;border-radius:22px;padding:24px 16px;text-align:center;box-shadow:0 10px 30px rgba(37,99,235,.08);transition:.2s;cursor:pointer}
+  .hd-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+  .hd-card.pop{animation:popCard .45s ease}
+  @keyframes popCard{0%{transform:scale(1)}30%{transform:scale(1.06) translateY(-6px)}60%{transform:scale(.97)}100%{transform:scale(1)}}
+  .donut-anim circle:last-child{transition:stroke-dashoffset 1s ease}
+  .hd-card.pop .donut-anim{animation:spinDonut .6s ease}
+  @keyframes spinDonut{0%{transform:rotate(-90deg) scale(1)}50%{transform:rotate(-90deg) scale(1.08)}100%{transform:rotate(-90deg) scale(1)}}
   .hd-pct{font-size:36px;font-weight:900;color:#0f2040;line-height:1}
   .hd-cap{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1px;margin-top:4px}
   .hd-label{font-weight:800;font-size:15px;margin-top:12px;color:#2563eb}
@@ -91,9 +100,9 @@
   .modal label{font-size:12px;font-weight:700;color:#666;display:block;margin:12px 0 6px}
   @media(max-width:900px){
     body{flex-direction:column}
-    aside{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid #eef2f7;padding:12px}
-    aside a{display:inline-block;padding:8px 10px;font-size:13px}
-    aside .logo{padding:0 8px 8px}
+    aside{width:230px;height:100vh;position:fixed;left:0;top:0;z-index:99;border-right:1px solid #eef2f7;transform:translateX(-100%);box-shadow:0 0 30px rgba(0,0,0,.2)}
+    body.sidebar-open aside{transform:translateX(0)}
+    body.sidebar-hidden aside{margin-left:0;transform:translateX(-100%)}
     header{flex-wrap:wrap;padding:10px 12px;gap:8px}
     header>div:first-child{font-size:16px}
     .btn-login{display:none}
@@ -134,8 +143,8 @@
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
 <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0">
-  <button class="btn-aksi" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
-  <button class="btn-aksi" onclick="hapusStokNol()">🗑 Hapus Stok 0</button>
+  <button class="btn-aksi" onclick="exportStockExcel()">Export Stok Excel</button>
+  <button class="btn-aksi" onclick="hapusStokNol()">Hapus Stok 0</button>
 </div>
  <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
@@ -143,8 +152,9 @@
 </aside>
 <main>
 <header>
+  <button id="btnSidebar" onclick="toggleSidebar()" style="border:1px solid #ddd;background:#fff;border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer;flex-shrink:0">☰</button>
   <div style="font-weight:900;font-size:18px;color:#0f2040">WAREHOUSE <span style="color:#2563eb">LOCATION</span></div>
-  <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi / SL# / MD#" oninput="doSearch(this.value)" autocomplete="off" autocapitalize="characters" enterkeyhint="search"></div>
+  <div class="search-top"> <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi / SL# / MD#" oninput="doSearch(this.value)" autocomplete="off" autocapitalize="characters" enterkeyhint="search"></div>
   <button class="btn-login">Log in</button>
 </header>
 <div class="hero">
@@ -240,6 +250,7 @@
     </div>
   </div>
 </div>
+<div id="sidebarOverlay" onclick="toggleSidebar()"></div>
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
@@ -386,6 +397,17 @@ function showAllHist(){
 }
 function stockPrev(){ if(stockPage>1){ stockPage--; render(); } }
 function stockNext(){ stockPage++; render(); }
+function toggleSidebar(){
+  let isMobile=window.innerWidth<=900;
+  if(isMobile){
+    document.body.classList.toggle('sidebar-open');
+  } else {
+    document.body.classList.toggle('sidebar-hidden');
+    try{ localStorage.setItem('wh_sidebar_hidden', document.body.classList.contains('sidebar-hidden')?'1':'0'); }catch(e){}
+  }
+}
+if(window.innerWidth<=900){ document.body.classList.add('sidebar-hidden'); }
+else { try{ if(localStorage.getItem('wh_sidebar_hidden')==='1') document.body.classList.add('sidebar-hidden'); }catch(e){} }
 function badge(cat){
   cat = cat || 'Material';
   let colors = {
@@ -504,7 +526,12 @@ for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_
     setTimeout(()=>{ closeResetModal(); loadFromSupabase(); },800);
   }catch(e){ showError('Gagal reset: '+e.message); }
 }
-function donutHD(pct,size){ size=size||150; let r=62,c=2*Math.PI*r,off=c*(1-pct/100); let id='hd'+Math.floor(Math.random()*999999); return `<div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(37,99,235,.18))"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="url(#${id})" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="45%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#22c55e"/></linearGradient></defs></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div></div>`; }
+function donutHD(pct,size,color){
+  size=size||150; let r=62,c=2*Math.PI*r,off=c*(1-pct/100);
+  let col=color||"#00c8e0";
+  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto;filter:drop-shadow(0 10px 18px ${col}33)"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div></div>`;
+}
+function popCard(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function render(){
   let isProgress=currentCat==='Progress', isModel=currentCat==='Model', isHistory=currentCat==='History', isMaster=currentCat==='Master';
   document.getElementById('tableCard').style.display=(isProgress||isModel||isHistory||isMaster)?'none':'block';
@@ -533,10 +560,20 @@ function render(){
 }
 function renderProgress(){
   let total=TOTAL_IN+TOTAL_OUT; let pIn=total?Math.round(TOTAL_IN/total*100):0; let pOut=total?100-pIn:0; let pStok=TOTAL_IN?Math.round((TOTAL_IN-TOTAL_OUT)/TOTAL_IN*100):0;
-  let mains=[{pct:pIn,label:'Pemasukan',sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk dari total ${total.toLocaleString('id-ID')} transaksi.`},{pct:pOut,label:'Pengeluaran',sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar untuk produksi / kirim.`},{pct:pStok,label:'Sisa Stok',sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih di gudang.`}];
-  document.getElementById('mainCircles').innerHTML=mains.map(m=>`<div class="hd-card">${donutHD(m.pct,150)}<div class="hd-label">${m.label}</div><div class="hd-sub">${m.sub}</div></div>`).join('');
-  let cats=['Injection','Material','Finish Good','Chemical','Critical'];
-  document.getElementById('catCircles').innerHTML=cats.map(name=>{ let rows=DATA.filter(d=>d.cat===name); let q=rows.reduce((a,d)=>a+d.qty,0); let tot=DATA.reduce((a,d)=>a+d.qty,0)||1; let pi=Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px">${donutHD(pi,110)}<div class="hd-label" style="font-size:13px">${name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
+  let mains=[
+    {pct:pIn,label:'Pemasukan',sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk dari total ${total.toLocaleString('id-ID')} transaksi.`,color:'#00c8e0'},
+    {pct:pOut,label:'Pengeluaran',sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar untuk produksi / kirim.`,color:'#e91e63'},
+    {pct:pStok,label:'Sisa Stok',sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE masih di gudang.`,color:'#22c55e'}
+  ];
+  document.getElementById('mainCircles').innerHTML=mains.map(m=>`<div class="hd-card" onclick="popCard(this)">${donutHD(m.pct,150,m.color)}<div class="hd-label" style="color:${m.color}">${m.label}</div><div class="hd-sub">${m.sub}</div></div>`).join('');
+  let cats=[
+    {name:'Injection',color:'#00c8e0'},
+    {name:'Material',color:'#e91e63'},
+    {name:'Finish Good',color:'#22c55e'},
+    {name:'Chemical',color:'#ff9f1c'},
+    {name:'Critical',color:'#8e44ad'}
+  ];
+  document.getElementById('catCircles').innerHTML=cats.map(c=>{ let rows=DATA.filter(d=>d.cat===c.name); let q=rows.reduce((a,d)=>a+d.qty,0); let tot=DATA.reduce((a,d)=>a+d.qty,0)||1; let pi=Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px" onclick="popCard(this)">${donutHD(pi,110,c.color)}<div class="hd-label" style="font-size:13px;color:${c.color}">${c.name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
 }
 function modelColor(m){
   let c={
@@ -583,6 +620,7 @@ function filterModel(m){ currentModel=m; renderModel(); }
 function setCat(el,cat){
   currentCat=cat;
   stockPage=1;
+  if(window.innerWidth<=900) document.body.classList.remove('sidebar-open');
   if(cat==='History'){ setHistToday(); }
   if(AREA_LIST.includes(cat)){ let sel=document.getElementById('inArea'); let has=[...sel.options].some(o=>o.value===cat); if(has) sel.value=cat; onAreaChange(); document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value=''; }
   render();
