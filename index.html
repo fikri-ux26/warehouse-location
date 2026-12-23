@@ -188,6 +188,7 @@
       <button onclick="stockIn()" style="background:#111;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">+ STOCK IN</button>
       <button onclick="stockOut()" style="background:#fff;border:1px solid #ddd;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">- STOCK OUT</button>
       <span id="msg" style="font-size:13px;color:#166534">Menghubungkan ke Supabase...</span>
+      <span id="rakInfo" style="font-size:12px;font-weight:800;background:#e0f7ff;color:#0369a1;padding:6px 10px;border-radius:99px">Rak: -</span>
     </div>
   </div>
 </div>
@@ -466,7 +467,12 @@ async function loadFromSupabase(){
     TRX_LIST=await supaGet('stock_transaksi','select=*&order=created_at.desc');
     TOTAL_IN=TRX_LIST.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
     TOTAL_OUT=TRX_LIST.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
-    document.getElementById('msg').innerText=`Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${RACKS_DB.length} rak. Siap input.`;
+    let rakTerisi=new Set(DATA.filter(d=>Number(d.qty)>0).map(d=>d.code)).size;
+    let rakTotal=RACKS_DB.length;
+    let rakKosong=Math.max(0,rakTotal-rakTerisi);
+    let rakPct=rakTotal?Math.round(rakTerisi/rakTotal*100):0;
+    document.getElementById('msg').innerText=`Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${rakTotal} rak. Siap input.`;
+    let ri=document.getElementById('rakInfo'); if(ri) ri.innerText=`📦 Rak terisi: ${rakTerisi} dari ${rakTotal} (${rakPct}%) • Kosong: ${rakKosong}`;
     document.getElementById('msg').style.color='#166534'; renderMasterList();
   }catch(e){ showError('Gagal ke Supabase: '+e.message); }
   render();
@@ -541,7 +547,8 @@ for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_
 function donutHD(pct,size,color){
   size=size||110; let r=62,c=2*Math.PI*r,off=c*(1-pct/100);
   let col=color||"#00c8e0";
-  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}22" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-1px;line-height:1">${pct}<span style="font-size:14px;font-weight:800;color:${col}">%</span></div><div style="width:22px;height:4px;border-radius:99px;background:${col};margin-top:7px"></div></div></div>`;
+  let fs=pct>=100?19:(pct>=10?22:24);
+  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}22" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:${fs}px;font-weight:800;color:#0f172a;letter-spacing:-0.5px;line-height:1">${pct}<span style="font-size:11px;font-weight:800;color:${col}">%</span></div><div style="width:22px;height:4px;border-radius:99px;background:${col};margin-top:7px"></div></div></div>`;
 }
  function popCard(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function render(){
