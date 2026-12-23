@@ -68,9 +68,10 @@
   .donut-anim circle:last-child{transition:stroke-dashoffset 1s ease}
   .hd-card.pop .donut-anim{animation:spinDonut .6s ease}
   @keyframes spinDonut{0%{transform:rotate(-90deg) scale(1)}50%{transform:rotate(-90deg) scale(1.08)}100%{transform:rotate(-90deg) scale(1)}}
-  .hd-pct{font-size:36px;font-weight:900;color:#0f2040;line-height:1}
-  .hd-cap{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1px;margin-top:4px}
-  .hd-label{font-weight:800;font-size:15px;margin-top:12px;color:#2563eb}
+  .hd-pct{font-size:30px;font-weight:900;color:#1a1a2e;line-height:1;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:-1px}
+  .hd-cap{font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:1.5px;margin-top:3px;text-transform:uppercase}
+  .hd-center{position:absolute;inset:28px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+ .hd-label{font-weight:800;font-size:15px;margin-top:12px;color:#2563eb}
   .hd-sub{font-size:12px;color:#64748b;line-height:1.5;margin-top:6px}
   .model-card{border:2px solid transparent;border-radius:16px;padding:16px;cursor:pointer;background:#fff;position:relative;overflow:hidden;transition:.15s}
   .model-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
@@ -529,7 +530,7 @@ for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_
 function donutHD(pct,size,color){
   size=size||150; let r=62,c=2*Math.PI*r,off=c*(1-pct/100);
   let col=color||"#00c8e0";
-  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto;filter:drop-shadow(0 10px 18px ${col}33)"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="14"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div></div>`;
+  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#e9edf2" stroke-width="10"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="hd-center"><div class="hd-pct">${pct}%</div><div class="hd-cap">COMPLETED</div></div></div>`;
 }
 function popCard(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function render(){
