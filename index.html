@@ -570,12 +570,11 @@ function render(){
   document.getElementById('stockNext').disabled=stockPage>=stockTotalPages;
 }
 function renderProgress(){
-   let lbl=document.getElementById('progressTodayLabel'); if(lbl) lbl.innerText='Hari ini • '+today+' • vs kemarin';
-  let today=getTodayWIB();
-  let d=new Date(today); d.setDate(d.getDate()-1);
-  let yesterday=d.toISOString().slice(0,10);
-  let todayTrx=TRX_LIST.filter(t=>(t.created_at||'').slice(0,10)===today);
-  let yestTrx=TRX_LIST.filter(t=>(t.created_at||'').slice(0,10)===yesterday);
+  let todayStr=getTodayWIB();
+  let dd=new Date(todayStr); dd.setDate(dd.getDate()-1);
+  let yestStr=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');
+  let todayTrx=TRX_LIST.filter(t=>(t.created_at||'').slice(0,10)===todayStr);
+  let yestTrx=TRX_LIST.filter(t=>(t.created_at||'').slice(0,10)===yestStr);
   let tIn=todayTrx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
   let tOut=todayTrx.filter(t=>t.jenis==='OUT').reduce((a,t)=>a+Number(t.qty),0);
   let yIn=yestTrx.filter(t=>t.jenis==='IN').reduce((a,t)=>a+Number(t.qty),0);
@@ -607,6 +606,7 @@ function renderProgress(){
     {name:'Critical',color:'#8b5cf6'}
   ];
   document.getElementById('catCircles').innerHTML=cats.map(c=>{ let rows=DATA.filter(d=>d.cat===c.name); let q=rows.reduce((a,d)=>a+d.qty,0); let tot=DATA.reduce((a,d)=>a+d.qty,0)||1; let pi=Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px;border:none;box-shadow:none" onclick="popCard(this)">${donutHD(pi,96,c.color)}<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px"><span style="width:7px;height:7px;border-radius:50%;background:${c.color};display:inline-block"></span><span style="font-size:12px;font-weight:700;color:#0f172a">${c.name}</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
+  let lbl=document.getElementById('progressTodayLabel'); if(lbl) lbl.innerText='Hari ini • '+todayStr+' • vs kemarin';
 }
  function modelColor(m){
   let c={
