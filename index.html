@@ -233,7 +233,9 @@
     </div>
   </div>
   <div class="card" id="progressCard" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px"><h3 style="font-size:18px">Target Per Hari</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button id="progBtnToday" class="hist-filter-btn active" onclick="setProgressDate('today')">Hari Ini</button><button id="progBtnYest" class="hist-filter-btn" onclick="setProgressDate('yesterday')">Kemarin</button><input type="date" id="progDatePick" onchange="setProgressDate(this.value)" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px;font-size:13px"></div></div>    <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px"><h3 style="font-size:18px">Target Per Hari</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button id="progBtnToday" class="hist-filter-btn active" onclick="setProgressDate('today')">Hari Ini</button><button id="progBtnYest" class="hist-filter-btn" onclick="setProgressDate('yesterday')">Kemarin</button><input type="date" id="progDatePick" onchange="setProgressDate(this.value)" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px;font-size:13px"></div></div>
+    <div id="mainCircles" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"></div>
+    <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
     <div style="display:flex;justify-content:space-between;align-items:center"><div><h3 style="font-size:16px">Progress Per Kategori</h3><p style="font-size:12px;color:#94a3b8;margin-top:2px">Persentase penyelesaian per kategori produk</p></div><span style="font-size:12px;color:#64748b;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px">Semua Kategori</span></div>
     <div id="catCircles" class="infog-cats" style="margin-top:14px"></div>
   </div>
