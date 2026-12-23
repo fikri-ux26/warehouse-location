@@ -48,6 +48,12 @@
   table{width:100%;border-collapse:collapse;min-width:640px}
   th{text-align:left;font-size:12px;color:#666;padding:10px 12px;border-bottom:2px solid #eef0f3}
   td{padding:12px;font-size:14px;border-bottom:1px solid #f0f0f0}
+  #tableCard th:nth-child(5),#tableCard td:nth-child(5){width:60px;padding-left:6px}
+  #tableCard th:nth-child(6),#tableCard td:nth-child(6){width:70px;padding-left:6px}
+  #tableCard th:nth-child(7),#tableCard td:nth-child(7){width:110px;padding-left:6px}
+  #tableCard th:nth-child(8),#tableCard td:nth-child(8){min-width:160px}
+  .btn-note{background:#fef9c3;color:#854d0e;border:none;padding:5px 9px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
+  .btn-note:hover{background:#fde68a}
   .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
   .b-mat{background:#dbeafe;color:#1e40af}.b-fg{background:#dcfce7;color:#166534}.b-chem{background:#fef9c3;color:#854d0e}.b-crit{background:#fee2e2;color:#991b1b}.b-inj{background:#ede9fe;color:#6d28d9}
   .btn-del{background:#fee2e2;color:#991b1b;border:none;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
@@ -57,7 +63,24 @@
   .hd-cap{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1px;margin-top:4px}
   .hd-label{font-weight:800;font-size:15px;margin-top:12px;color:#2563eb}
   .hd-sub{font-size:12px;color:#64748b;line-height:1.5;margin-top:6px}
-  .model-card{border:1.5px solid transparent;border-radius:14px;padding:16px;cursor:pointer;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
+  .model-card{border:2px solid transparent;border-radius:16px;padding:16px;cursor:pointer;background:#fff;position:relative;overflow:hidden;transition:.15s}
+  .model-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+  .model-card.active{outline:3px solid #2563eb;outline-offset:2px}
+  .model-card .mc-top{display:flex;justify-content:space-between;align-items:center}
+  .model-card .mc-dot{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff}
+  .model-card .mc-count{font-size:12px;color:#64748b;margin-top:10px}
+  .model-card .mc-qty{font-size:18px;font-weight:900;color:#0f2040}
+  .model-card .mc-lihat{font-size:12px;font-weight:800;margin-top:6px}
+  .model-group{background:#fff;border:1px solid #eef2f7;border-radius:14px;overflow:hidden;margin:14px 0;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+  .model-group-head{padding:12px 16px;color:#fff;font-weight:800;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .model-group table{min-width:0;width:100%}
+  .model-group th{padding:10px 16px;background:#f8fafc}
+  .model-group td{padding:10px 16px}
+  .model-group td:nth-child(1){width:18%}
+  .model-group td:nth-child(2){width:45%}
+  .model-group td:nth-child(3){width:22%}
+  .model-group td:nth-child(4){width:15%;text-align:right;font-weight:800}
+  .model-group th:nth-child(4){text-align:right}
   .master-row{display:grid;grid-template-columns:1fr 1.8fr 0.6fr auto;gap:10px;align-items:end}
   .master-mode{display:inline-flex;background:#f1f5f9;border-radius:999px;padding:4px;gap:4px;margin-bottom:14px}
   .master-mode button{border:none;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;background:transparent;color:#64748b}
@@ -66,7 +89,25 @@
   .modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:460px;color:#222;box-shadow:0 20px 50px rgba(0,0,0,.3)}
   .modal input[type="date"],.modal input[type="password"],.modal input[type="text"]{width:100%;height:44px;padding:0 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;outline:none}
   .modal label{font-size:12px;font-weight:700;color:#666;display:block;margin:12px 0 6px}
-  @media(max-width:900px){aside{width:180px}.one-row{grid-template-columns:1fr 1fr}.hd-wrap{grid-template-columns:1fr}.master-row{grid-template-columns:1fr}}
+  @media(max-width:900px){
+    body{flex-direction:column}
+    aside{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid #eef2f7;padding:12px}
+    aside a{display:inline-block;padding:8px 10px;font-size:13px}
+    aside .logo{padding:0 8px 8px}
+    header{flex-wrap:wrap;padding:10px 12px;gap:8px}
+    header>div:first-child{font-size:16px}
+    .btn-login{display:none}
+    .search-top{order:3;flex:none;width:100%;max-width:none;height:44px;padding:8px 14px}
+    .search-top input{font-size:16px;height:36px}
+    .one-row{grid-template-columns:1fr 1fr}
+    .hd-wrap{grid-template-columns:1fr}
+    .master-row{grid-template-columns:1fr}
+    .wrap{padding:14px 12px 40px}
+    .hero{margin:12px 12px 0;padding:20px 12px}
+    .hero-box{padding:12px}
+    table{min-width:720px}
+    .model-group table{min-width:0}
+  }
 </style>
 </head>
 <body>
@@ -93,8 +134,8 @@
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
 <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0">
-  <button class="btn-aksi" onclick="exportStockExcel()">Export Stok Excel</button>
-  <button class="btn-aksi" onclick="hapusStokNol()">Hapus Stok 0</button>
+  <button class="btn-aksi" onclick="exportStockExcel()">⬇ Export Stok Excel</button>
+  <button class="btn-aksi" onclick="hapusStokNol()">🗑 Hapus Stok 0</button>
 </div>
  <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
@@ -103,7 +144,7 @@
 <main>
 <header>
   <div style="font-weight:900;font-size:18px;color:#0f2040">WAREHOUSE <span style="color:#2563eb">LOCATION</span></div>
-  <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi / SL# / MD#" oninput="doSearch(this.value)"></div>
+  <div class="search-top">🔍 <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi / SL# / MD#" oninput="doSearch(this.value)" autocomplete="off" autocapitalize="characters" enterkeyhint="search"></div>
   <button class="btn-login">Log in</button>
 </header>
 <div class="hero">
@@ -143,7 +184,7 @@
     <div style="margin-top:16px;overflow:auto;max-height:320px"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>AKSI</th></tr></thead><tbody id="masterTbody"></tbody></table></div>
   </div>
   <div class="card" id="tableCard">
-    <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th></tr></thead><tbody id="tbody"></tbody></table>
+    <table><thead><tr><th>AREA</th><th>RACK</th><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>UOM</th><th>QTY</th><th>CATEGORY</th><th>NOTE</th></tr></thead><tbody id="tbody"></tbody></table>
     <div id="empty" style="padding:20px;text-align:center;color:#888;display:none">Tidak ditemukan.</div>
     <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap">
       <button id="stockPrev" onclick="stockPrev()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">‹ Sebelumnya</button>
@@ -208,7 +249,7 @@ const MODEL_CODES = {
   "QVC": ["SL#26721"],
   "LOWES": ["SD#25019","SL#23048","SL#24092","SL#25011"],
   "AT HOME": ["SL#24022"],
-  "SAM'S": ["SD#25015","SL#25080","SL#25114","SL#26090"],
+  "SAM'S": ["SL#25015","SL#25080","SL#25114","SL#26090"],
   "HSN": ["SL#25834B"],
   "BJ'S": ["SL#26032"],
   "WALMART": ["MD#25130","MD#25130-B","SD#19013","SD#23013","SD#23086","SL#19004","SL#25044","SL#25050","SL#25088","SL#25127"],
@@ -234,8 +275,8 @@ let csv = headers.join(sep) + '\n' + rows.map(r=> r.map(c=> '"'+String(c==null?'
   document.getElementById('msg').style.color = '#166534';
 }
 function exportStockExcel(){
-  let headers = ['AREA','RACK','KODE RAK','ITEM CODE','ITEM DESCRIPTION','UOM','QTY','CATEGORY','MODEL'];
-  let rows = DATA.map(d=> [d.area,d.rack,d.code,d.item,d.desc,d.uom,d.qty,d.cat,d.model||'']);
+  let headers = ['AREA','RACK','KODE RAK','ITEM CODE','ITEM DESCRIPTION','UOM','QTY','CATEGORY','MODEL','NOTE'];
+  let rows = DATA.map(d=> [d.area,d.rack,d.code,d.item,d.desc,d.uom,d.qty,d.cat,d.model||'',getNote(d.item,d.code)]);
   let t = new Date().toISOString().slice(0,10);
   downloadCSV('Stok_Warehouse_'+t+'.csv', headers, rows);
 }
@@ -301,6 +342,18 @@ async function supaDelete(table, query){
   return true;
 }
 let ITEM_MASTER={}; let DATA=[]; let RACKS_DB=[]; let TRX_LIST=[];
+let NOTES={}; try{ NOTES=JSON.parse(localStorage.getItem('wh_notes')||'{}'); }catch(e){ NOTES={}; }
+function getNote(item,code){ return NOTES[(item||'')+'|'+(code||'')]||''; }
+function editNote(item,code){
+  let cur=getNote(item,code);
+  let v=prompt('Catatan untuk '+item+' di '+code+' :',cur);
+  if(v===null) return;
+  let key=item+'|'+code;
+  if(v.trim()===''){ delete NOTES[key]; } else { NOTES[key]=v.trim(); }
+  try{ localStorage.setItem('wh_notes',JSON.stringify(NOTES)); }catch(e){}
+  render();
+  showToast('Note tersimpan','success');
+}
 let MODELS = ["QVC","LOWES","AT HOME","SAM'S","HSN","BJ'S","WALMART","UNKNOWN"];
 let TOTAL_IN=0, TOTAL_OUT=0;
 let currentCat='All', currentQ='', currentModel='', masterMode='add';
@@ -466,13 +519,13 @@ function render(){
   if(isHistory){ document.getElementById('title').innerText='History - Transaksi STOCK IN / OUT'; renderHistory(); return; }
   if(isMaster){ document.getElementById('title').innerText='Master - Tambah / Hapus Item'; renderMasterList(); return; }
   let f=DATA.filter(d=>(currentCat==='All'||normArea(d.cat)===normArea(currentCat)||normArea(d.area)===normArea(currentCat)));
-  if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d=>(d.code+' '+d.item+' '+d.desc+' '+(d.model||'')).toLowerCase().includes(q)); }
+  if(currentQ){ let q=currentQ.toLowerCase(); f=f.filter(d=>(d.code+' '+d.item+' '+d.desc+' '+(d.model||'')+' '+getNote(d.item,d.code)).toLowerCase().includes(q)); }
   let stockTotalPages=Math.max(1,Math.ceil(f.length/stockPerPage));
   if(stockPage>stockTotalPages) stockPage=stockTotalPages;
   if(stockPage<1) stockPage=1;
   let stockStart=(stockPage-1)*stockPerPage;
   let stockList=f.slice(stockStart,stockStart+stockPerPage);
-  document.getElementById('tbody').innerHTML=stockList.map(d=>`<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc} ${d.model?`<br><span style="font-size:11px;color:#2563eb;font-weight:700">${d.model}</span>`:''}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td></tr>`).join('');
+  document.getElementById('tbody').innerHTML=stockList.map(d=>{ let nt=getNote(d.item,d.code); let ntHtml=nt?`<span style="font-size:13px">${nt.replace(/</g,'&lt;')}</span> `:`<span style="font-size:12px;color:#aaa">-</span> `; return `<tr><td><b>${d.area}</b></td><td>${d.rack} (${d.code})</td><td><b>${d.item}</b></td><td>${d.desc} ${d.model?`<br><span style="font-size:11px;color:#2563eb;font-weight:700">${d.model}</span>`:''}</td><td>${d.uom}</td><td><b>${d.qty}</b></td><td>${badge(d.cat)}</td><td>${ntHtml}<button class="btn-note" onclick="editNote('${d.item}','${d.code}')">✏️</button></td></tr>`; }).join('');
   document.getElementById('empty').style.display=f.length?'none':'block';
   document.getElementById('stockPageInfo').innerText=`Halaman ${stockPage} dari ${stockTotalPages} - ${f.length} item`;
   document.getElementById('stockPrev').disabled=stockPage<=1;
@@ -485,15 +538,43 @@ function renderProgress(){
   let cats=['Injection','Material','Finish Good','Chemical','Critical'];
   document.getElementById('catCircles').innerHTML=cats.map(name=>{ let rows=DATA.filter(d=>d.cat===name); let q=rows.reduce((a,d)=>a+d.qty,0); let tot=DATA.reduce((a,d)=>a+d.qty,0)||1; let pi=Math.round(q/tot*100); return `<div class="hd-card" style="padding:16px 10px">${donutHD(pi,110)}<div class="hd-label" style="font-size:13px">${name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
 }
+function modelColor(m){
+  let c={
+    "QVC": ["#2b7cff","#2b7cff","Q"],
+    "LOWES": ["#22c55e","#22c55e","L"],
+    "AT HOME": ["#ff9f1c","#ff9f1c","A"],
+    "SAM'S": ["#8e44ad","#8e44ad","S"],
+    "HSN": ["#e91e63","#e91e63","H"],
+    "BJ'S": ["#e74c3c","#e74c3c","B"],
+    "WALMART": ["#1a56db","#1a56db","W"],
+    "UNKNOWN": ["#64748b","#64748b","?"]
+  };
+  return c[m]||["#2b7cff","#2b7cff","•"];
+}
 function renderModel(){
-  document.getElementById('modelGrid').innerHTML=MODELS.map(m=>{ let rows=DATA.filter(d=>baseModel(d.model)===m); let count=rows.length; let qty=rows.reduce((s,d)=>s+d.qty,0); let codes=(MODEL_CODES[m]||[]).join(', '); return `<div class="model-card" onclick="filterModel('${m}')"><div style="font-weight:800;font-size:16px">${m}</div><div style="font-size:11px;color:#888;margin-top:2px">${codes}</div><div style="font-size:12px;color:#666;margin-top:6px">${count} item • ${qty.toLocaleString('id-ID')} PCE</div><div style="font-size:12px;color:#2563eb;font-weight:700;margin-top:6px">Lihat →</div></div>`; }).join('');
+  document.getElementById('modelGrid').innerHTML=MODELS.map(m=>{
+    let rows=DATA.filter(d=>baseModel(d.model)===m);
+    let count=rows.length;
+    let qty=rows.reduce((s,d)=>s+d.qty,0);
+    let codes=(MODEL_CODES[m]||[]).join(', ');
+    let col=modelColor(m);
+    let isActive=currentModel===m?' active':'';
+    return `<div class="model-card${isActive}" style="border-top:6px solid ${col[0]}" onclick="filterModel('${m}')">
+      <div class="mc-top"><div style="font-weight:900;font-size:16px">${m}</div><div class="mc-dot" style="background:${col[0]}">${col[2]}</div></div>
+      <div style="font-size:11px;color:#888;margin-top:4px;min-height:28px;line-height:1.4">${codes||'-'}</div>
+      <div class="mc-count">${count} item</div>
+      <div class="mc-qty">${qty.toLocaleString('id-ID')} PCE</div>
+      <div class="mc-lihat" style="color:${col[0]}">Lihat →</div>
+    </div>`;
+  }).join('');
   if(currentModel){
     let f=DATA.filter(d=>baseModel(d.model)===currentModel);
     let byCode={}; f.forEach(d=>{ let c=modelCodeOf(d.model)||'(tanpa kode)'; (byCode[c]=byCode[c]||[]).push(d); });
-    let html=`<h4 style="margin-bottom:10px">Model: ${currentModel} - ${f.length} item</h4>`;
+    let col=modelColor(currentModel);
+    let html=`<h4 style="margin:18px 0 4px">Model: <span style="color:${col[0]}">${currentModel}</span> - ${f.length} item • ${f.reduce((s,d)=>s+d.qty,0).toLocaleString('id-ID')} PCE</h4>`;
     for(let code in byCode){
       let rows=byCode[code];
-      html+=`<h5 style="margin:14px 0 6px;color:#2563eb">${code} - ${rows.length} item • ${rows.reduce((s,d)=>s+d.qty,0).toLocaleString('id-ID')} PCE</h5><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>RACK</th><th>QTY</th></tr></thead><tbody>${rows.map(d=>`<tr><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.rack} (${d.code})</td><td><b>${d.qty}</b></td></tr>`).join('')}</tbody></table>`;
+      html+=`<div class="model-group"><div class="model-group-head" style="background:${col[0]}"><span>${code}</span><span>${rows.length} item • ${rows.reduce((s,d)=>s+d.qty,0).toLocaleString('id-ID')} PCE</span></div><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>RACK</th><th>QTY</th></tr></thead><tbody>${rows.map(d=>`<tr><td><b>${d.item}</b></td><td>${d.desc}</td><td>${d.rack} (${d.code})</td><td>${d.qty.toLocaleString('id-ID')}</td></tr>`).join('')}</tbody></table></div>`;
     }
     document.getElementById('modelDetail').innerHTML=html||'<p style="font-size:13px;color:#888">Belum ada data</p>';
   } else { document.getElementById('modelDetail').innerHTML=`<p style="font-size:13px;color:#888">Klik salah satu Model di atas.</p>`; }
