@@ -108,6 +108,9 @@
   .modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:460px;color:#222;box-shadow:0 20px 50px rgba(0,0,0,.3)}
   .modal input[type="date"],.modal input[type="password"],.modal input[type="text"]{width:100%;height:44px;padding:0 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;outline:none}
   .modal label{font-size:12px;font-weight:700;color:#666;display:block;margin:12px 0 6px}
+  .rak-box{flex:1;max-width:420px;margin-left:auto;background:#111;color:#fff;border-radius:8px;height:40px;display:flex;align-items:center;overflow:hidden;padding:0 10px}
+  .rak-track{display:inline-block;white-space:nowrap;animation:rakJalan 12s linear infinite;font-size:13px;font-weight:800}
+  @keyframes rakJalan{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
   @media(max-width:900px){
     body{flex-direction:column}
     aside{width:230px;height:100vh;position:fixed;left:0;top:0;z-index:99;border-right:1px solid #eef2f7;transform:translateX(-100%);box-shadow:0 0 30px rgba(0,0,0,.2)}
@@ -128,6 +131,7 @@
     .model-group table{min-width:0}
     .infog-wrap{grid-template-columns:1fr}
     .infog-cats{grid-template-columns:1fr 1fr}
+    .rak-box{max-width:none;margin-left:0;width:100%}
   }
 </style>
 </head>
@@ -188,7 +192,7 @@
       <button onclick="stockIn()" style="background:#111;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">+ STOCK IN</button>
       <button onclick="stockOut()" style="background:#fff;border:1px solid #ddd;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">- STOCK OUT</button>
       <span id="msg" style="font-size:13px;color:#166534">Menghubungkan ke Supabase...</span>
-      <span id="rakInfo" style="font-size:12px;font-weight:800;background:#e0f7ff;color:#0369a1;padding:6px 10px;border-radius:99px">Rak: -</span>
+      <div class="rak-box"><span id="rakInfo" class="rak-track">📦 Rak terisi: -</span></div>
     </div>
   </div>
 </div>
@@ -472,7 +476,7 @@ async function loadFromSupabase(){
     let rakKosong=Math.max(0,rakTotal-rakTerisi);
     let rakPct=rakTotal?Math.round(rakTerisi/rakTotal*100):0;
     document.getElementById('msg').innerText=`Terhubung ke Supabase: ${Object.keys(ITEM_MASTER).length} master item, ${DATA.length} stok, ${rakTotal} rak. Siap input.`;
-    let ri=document.getElementById('rakInfo'); if(ri) ri.innerText=`📦 Rak terisi: ${rakTerisi} dari ${rakTotal} (${rakPct}%) • Kosong: ${rakKosong}`;
+    let ri=document.getElementById('rakInfo'); if(ri) ri.innerText=`📦 Rak terisi: ${rakTerisi} dari ${rakTotal} (${rakPct}%) • Kosong: ${rakKosong} • Stok: ${DATA.length} item`;
     document.getElementById('msg').style.color='#166534'; renderMasterList();
   }catch(e){ showError('Gagal ke Supabase: '+e.message); }
   render();
