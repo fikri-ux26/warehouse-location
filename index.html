@@ -234,16 +234,7 @@
   </div>
   <div class="card" id="progressCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 14px">Dihitung dari tabel stock_transaksi di Supabase.</p>
-    <div class="infog-wrap">
-      <div class="infog-left">
-        <h3 style="font-size:22px;line-height:1.2">Progress<br><span style="color:#2563eb">Warehouse</span></h3>
-        <p style="font-size:12px;color:#888;margin:8px 0 16px;line-height:1.5">Pemasukan, pengeluaran & sisa stok di gudang, dihitung dari transaksi Supabase.</p>
-        <div id="infogBars"></div>
-      </div>
-      <div class="infog-right">
-        <div id="mainCircles" class="infog-donuts"></div>
-      </div>
-    </div>
+    <div id="mainCircles" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"></div>
     <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
     <h3 style="margin-bottom:14px">Progress Per Kategori</h3>
     <div id="catCircles" class="infog-cats"></div>
@@ -550,9 +541,9 @@ for(let key in stockMap){ let s=stockMap[key]; let kena=targets.some(t=>(t.item_
 function donutHD(pct,size,color){
   size=size||110; let r=62,c=2*Math.PI*r,off=c*(1-pct/100);
   let col=color||"#00c8e0";
-  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#e9edf2" stroke-width="10"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div style="position:absolute;inset:26px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.10)"><div style="font-size:22px;font-weight:900;color:#1a1a2e;letter-spacing:-1px">${pct}%</div></div></div>`;
+  return `<div class="donut-anim" style="position:relative;width:${size}px;height:${size}px;margin:0 auto"><svg width="${size}" height="${size}" viewBox="0 0 160 160" style="transform:rotate(-90deg);display:block"><circle cx="80" cy="80" r="${r}" fill="none" stroke="#eef2f7" stroke-width="11"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:26px;font-weight:800;color:#0f172a;letter-spacing:-1px;line-height:1">${pct}<span style="font-size:15px;font-weight:800;color:${col}">%</span></div><div style="width:22px;height:4px;border-radius:99px;background:${col};margin-top:6px"></div></div></div>`;
 }
-function popCard(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+ function popCard(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function render(){
   let isProgress=currentCat==='Progress', isModel=currentCat==='Model', isHistory=currentCat==='History', isMaster=currentCat==='Master';
   document.getElementById('tableCard').style.display=(isProgress||isModel||isHistory||isMaster)?'none':'block';
@@ -582,13 +573,12 @@ function render(){
 function renderProgress(){
   let total=TOTAL_IN+TOTAL_OUT; let pIn=total?Math.round(TOTAL_IN/total*100):0; let pOut=total?100-pIn:0; let pStok=TOTAL_IN?Math.round((TOTAL_IN-TOTAL_OUT)/TOTAL_IN*100):0;
   let mains=[
-    {pct:pIn,label:'Pemasukan',sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk`,color:'#00c8e0',ico:'⬇'},
-    {pct:pOut,label:'Pengeluaran',sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar`,color:'#e91e63',ico:'⬆'},
-    {pct:pStok,label:'Sisa Stok',sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE di gudang`,color:'#22c55e',ico:'📦'},
-    {pct:100,label:'Total Transaksi',sub:`${total.toLocaleString('id-ID')} PCE total`,color:'#ff9f1c',ico:'📊'}
+    {pct:pIn,label:'Pemasukan',sub:`${TOTAL_IN.toLocaleString('id-ID')} PCE masuk`,color:'#00c8e0'},
+    {pct:pOut,label:'Pengeluaran',sub:`${TOTAL_OUT.toLocaleString('id-ID')} PCE keluar`,color:'#e91e63'},
+    {pct:pStok,label:'Sisa Stok',sub:`${(TOTAL_IN-TOTAL_OUT).toLocaleString('id-ID')} PCE di gudang`,color:'#22c55e'},
+    {pct:100,label:'Total Transaksi',sub:`${total.toLocaleString('id-ID')} PCE total`,color:'#ff9f1c'}
   ];
-  document.getElementById('infogBars').innerHTML=mains.map((m,i)=>`<div class="infog-bar" onclick="popCard(this)"><span class="infog-bar-num">0${i+1}</span><span class="infog-bar-ico" style="background:${m.color}">${m.ico}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>${m.label}</span><span style="color:${m.color}">${m.pct}%</span></div><div class="infog-bar-track"><div class="infog-bar-fill" style="width:${m.pct}%;background:${m.color}"></div></div><div style="font-size:11px;color:#888;margin-top:3px">${m.sub}</div></div></div>`).join('');
-  document.getElementById('mainCircles').innerHTML=mains.map(m=>`<div class="hd-card" onclick="popCard(this)" style="padding:14px 10px">${donutHD(m.pct,110,m.color)}<div class="hd-label" style="font-size:13px;color:${m.color};margin-top:8px">${m.label}</div></div>`).join('');
+  document.getElementById('mainCircles').innerHTML=mains.map(m=>`<div class="hd-card" onclick="popCard(this)" style="padding:18px 10px">${donutHD(m.pct,110,m.color)}<div class="hd-label" style="font-size:13px;color:${m.color};margin-top:10px">${m.label}</div><div class="hd-sub">${m.sub}</div></div>`).join('');
   let cats=[
     {name:'Injection',color:'#00c8e0'},
     {name:'Material',color:'#e91e63'},
@@ -598,7 +588,7 @@ function renderProgress(){
   ];
   document.getElementById('catCircles').innerHTML=cats.map(c=>{ let rows=DATA.filter(d=>d.cat===c.name); let q=rows.reduce((a,d)=>a+d.qty,0); let tot=DATA.reduce((a,d)=>a+d.qty,0)||1; let pi=Math.round(q/tot*100); return `<div class="hd-card" style="padding:14px 10px" onclick="popCard(this)">${donutHD(pi,96,c.color)}<div class="hd-label" style="font-size:12px;color:${c.color}">${c.name}</div><div class="hd-sub">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`; }).join('');
 }
-function modelColor(m){
+ function modelColor(m){
   let c={
     "QVC": ["#2b7cff","#2b7cff","Q"],
     "LOWES": ["#22c55e","#22c55e","L"],
