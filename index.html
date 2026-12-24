@@ -25,18 +25,18 @@
   aside .btn-reset:hover{background:#000}
   main{flex:1;min-width:0}
   header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-  #btnSidebar{width:44px;height:44px;border:none;border-radius:12px;background:linear-gradient(135deg,#2563eb,#06b6d4,#22c55e);cursor:pointer;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 12px rgba(37,99,235,.35);transition:.2s}
+  #btnSidebar{width:44px;height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#334155;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.25s}
+  #btnSidebar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:.25s}
   #btnSidebar:active{transform:scale(.93)}
-  #btnSidebar span{display:block;height:2.5px;border-radius:99px;background:#fff}
-  #btnSidebar span:nth-child(1){width:18px}
-  #btnSidebar span:nth-child(2){width:12px;margin-right:6px}
-  #btnSidebar span:nth-child(3){width:18px}
+  body.sidebar-hidden #btnSidebar,body.sidebar-open #btnSidebar{background:linear-gradient(135deg,#2563eb,#06b6d4,#22c55e);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+  body.sidebar-hidden #btnSidebar svg,body.sidebar-open #btnSidebar svg{transform:rotate(180deg)}
   .search-top{display:flex;align-items:center;background:#f1f2f5;border-radius:999px;padding:8px 14px;flex:1;max-width:480px}
   .search-top input{border:none;outline:none;background:transparent;width:100%;font-size:13px;margin-left:8px}
   .btn-export{background:#16a34a;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px}
   .btn-export:hover{background:#15803d}
-  .btn-aksi{display:block;width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:700;padding:10px 12px;border:none;border-radius:10px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e)}
-  .btn-aksi:active{transform:scale(0.97)}
+  .btn-aksi{display:block;width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:600;padding:10px 12px;border:none;border-radius:10px;cursor:pointer;color:#334155;background:transparent;transition:.2s}
+  .btn-aksi:hover{background:#f1f5f9}
+  .btn-aksi:active{background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e);color:#fff;transform:scale(0.97)}
   .hist-filter-btn{padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:600;color:#334155}
   .hist-filter-btn.active{border:none;background:linear-gradient(90deg,#2563eb,#06b6d4,#22c55e);color:#fff;font-weight:700}
   #toast{position:fixed;top:20px;right:20px;z-index:99999;padding:14px 20px;border-radius:10px;color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,.25);opacity:0;transform:translateY(-20px);transition:.3s;pointer-events:none;max-width:90%}
@@ -52,6 +52,9 @@
   .hero h1,.hero p,.hero-box{position:relative;z-index:1}
   .hero h1{font-size:30px;font-weight:800;line-height:1.1}
   .hero p{margin:10px 0 18px;font-size:14px;opacity:.95}
+  #heroSub{min-height:20px}
+  #heroSub::after{content:"|";margin-left:2px;animation:kedip .8s infinite}
+  @keyframes kedip{0%,100%{opacity:1}50%{opacity:0}}
   .hero-box{background:#fff;border-radius:14px;max-width:1180px;margin:0 auto;padding:16px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#222}
   .hero-box label,.form-label{display:block;height:16px;font-size:11px;font-weight:700;color:#666;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-box input,.hero-box select,.master-input{display:block;width:100%;height:44px;padding:0 12px;border:1.5px solid transparent;border-radius:8px;font-size:14px;outline:none;background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#2563eb,#06b6d4,#22c55e) border-box}
@@ -187,7 +190,7 @@
 </aside>
 <main>
 <header>
-  <button id="btnSidebar" onclick="toggleSidebar()" aria-label="Menu"><span></span><span></span><span></span></button>
+  <button id="btnSidebar" onclick="toggleSidebar()" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
   <div style="font-weight:900;font-size:18px;color:#0f2040">WAREHOUSE <span style="color:#2563eb">LOCATION</span></div>
   <div class="search-top"> <input id="topSearch" placeholder="Cari Kode Rak / Item Code / Deskripsi / SL# / MD#" oninput="doSearch(this.value)" autocomplete="off" autocapitalize="characters" enterkeyhint="search"></div>
 </header>
@@ -1083,7 +1086,7 @@ function setCat(el,cat){
     let has=[...sel.options].some(o=>o.value===cat);
     if(has) sel.value=cat;
     onAreaChange();
-    document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`;
+    ketikHero(`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`);
     document.getElementById('inItemCode').value='';
     document.getElementById('inDesc').value='';
     document.getElementById('inUom').value='';
@@ -1173,6 +1176,18 @@ async function doStock(jenis){
     showToast('Gagal simpan - '+e.message,'error');
   }
 }
+let timerKetik=null;
+function ketikHero(teks){
+  let el=document.getElementById('heroSub');
+  clearInterval(timerKetik);
+  el.innerText='';
+  let i=0;
+  timerKetik=setInterval(()=>{
+    el.innerText=teks.slice(0,++i);
+    if(i>=teks.length) clearInterval(timerKetik);
+  },28);
+}
+ketikHero(document.getElementById('heroSub').innerText);
 onModelChange();
 setHistToday();
 loadFromSupabase();
