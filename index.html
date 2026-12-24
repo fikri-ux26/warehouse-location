@@ -145,6 +145,7 @@
   <a id="nav-Container" onclick="setCat(this,'Container')">Container</a>
   <a id="nav-Critical" onclick="setCat(this,'Critical')">Critical</a>
   <a id="nav-Finish Good" onclick="setCat(this,'Finish Good')">Finish Good</a>
+  <a id="nav-Incoming" onclick="setCat(this,'Incoming')">Incoming</a>
   <a id="nav-Injection" onclick="setCat(this,'Injection')">Injection</a>
   <a id="nav-Kanopi" onclick="setCat(this,'Kanopi')">Kanopi</a>
   <a id="nav-Material" onclick="setCat(this,'Material')">Material</a>
@@ -179,7 +180,7 @@
     <div class="one-row">
       <div><label>AREA</label><select id="inArea" onchange="onAreaChange()"><option>Material</option></select></div>
       <div><label>RACK - Filter per AREA</label><select id="inRack" onchange="onRackChange()"></select></div>
-      <div><label>KODE RAK - Ketik Bebas</label><input id="inKodeRak" list="rackList" placeholder="Ketik: CT-0001" autocomplete="off"><datalist id="rackList"></datalist></div>
+      <div><label>KODE RAK - Ketik Bebas</label><input id="inKodeRak" list="rackList" placeholder="Ketik: INC-00001" autocomplete="off"><datalist id="rackList"></datalist></div>
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
@@ -271,7 +272,8 @@
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
 const RESET_CODE = "WHReset27";
-const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
+const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Incoming","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
+const EXTRA_RACKS = [{area_group:"Incoming",rack_name:"Area Incoming",code_rack:"INC-00001"}];
 const MODEL_CODES = {
   "QVC": ["SL#26721"],
   "LOWES": ["SD#25019","SL#23048","SL#24092","SL#25011"],
@@ -437,7 +439,8 @@ function badge(cat){
     'Kanopi':'#fce7f3;color:#9d174d',
     'Packaging':'#fef3c7;color:#92400e',
     'Small Rack':'#e0e7ff;color:#3730a3',
-    'Verifikasi':'#d1fae5;color:#065f46'
+    'Verifikasi':'#d1fae5;color:#065f46',
+    'Incoming':'#ccfbf1;color:#115e59'
   };
   let style = colors[cat] || '#eef2f7;color:#334155';
   return `<span class="badge" style="background:${style.split(';')[0]};color:${style.split(';')[1]}">${cat}</span>`;
@@ -451,6 +454,7 @@ function badge(cat){
   let rackNames=[...new Set((inArea.length?inArea:RACKS_DB).map(r=>r.rack_name).filter(Boolean))].sort();
   document.getElementById('inRack').innerHTML=rackNames.map(n=>{ let count=inArea.length?inArea.filter(r=>r.rack_name===n).length:RACKS_DB.filter(r=>r.rack_name===n).length; return `<option value="${n}">${n} (${count} kode)</option>`; }).join('');
   onRackChange();
+  if(normArea(areaRaw)==='incoming'){ document.getElementById('inKodeRak').value='INC-00001'; }
 }
 function onRackChange(){
   let area=document.getElementById('inArea').value; let rackName=document.getElementById('inRack').value;
@@ -462,7 +466,9 @@ function onRackChange(){
 async function loadFromSupabase(){
   try{
     document.getElementById('msg').innerText='Menghubungkan ke Supabase... (fetch)';
-    RACKS_DB=await supaGet('racks','select=*'); onAreaChange(); onModelChange();
+    RACKS_DB=await supaGet('racks','select=*');
+    EXTRA_RACKS.forEach(x=>{ if(!RACKS_DB.some(r=>(r.code_rack||'').toUpperCase()===x.code_rack)) RACKS_DB.push(x); });
+    onAreaChange(); onModelChange();
     let master=await supaGet('item_master','select=*'); ITEM_MASTER={};
     master.forEach(m=>{ ITEM_MASTER[m.item_code]={desc:m.item_name,uom:m.uom}; });
     let stok=await supaGet('stock','select=*&order=created_at.desc');
@@ -667,7 +673,7 @@ function setCat(el,cat){
   stockPage=1;
   if(window.innerWidth<=900) document.body.classList.remove('sidebar-open');
   if(cat==='History'){ setHistToday(); }
-  if(AREA_LIST.includes(cat)){ let sel=document.getElementById('inArea'); let has=[...sel.options].some(o=>o.value===cat); if(has) sel.value=cat; onAreaChange(); document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value=''; }
+  if(AREA_LIST.includes(cat)){ let sel=document.getElementById('inArea'); let has=[...sel.options].some(o=>o.value===cat); if(has) sel.value=cat; onAreaChange(); document.getElementById('heroSub').innerText=`Kategori ${cat} dipilih → AREA auto ${sel.value}. Tinggal ketik KODE RAK, ITEM CODE, QTY.`; document.getElementById('inItemCode').value=''; document.getElementById('inDesc').value=''; document.getElementById('inUom').value=''; document.getElementById('inQty').value=''; document.getElementById('inKodeRak').value=(cat==='Incoming'?'INC-00001':''); }
   render();
 }
 function doSearch(v){
@@ -722,7 +728,7 @@ async function doStock(jenis){
     let rackArea=found?(titleArea(found.area_group)||document.getElementById('inArea').value):document.getElementById('inArea').value;
     let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada=adaArr[0];
-    if(ada){ let newQty=jenis==='IN'?Number(ada.qty)+qty:Math.max(0,Number(ada.qty)-qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty,model:model}); }
+    if(ada){ let newQty=jenis==='IN'?Number(ada.qty)+qty:Math.max(0,Number(ada.qty)-qty); await supaPatch('stock','id=eq.'+ada.id,{qty:newQty,model:model,area:rackArea,rack:rackName,category:rackArea}); }
     else { await supaPost('stock',{area:rackArea,rack:rackName,code_rack:rak,item_code:item,item_desc:document.getElementById('inDesc').value,uom:document.getElementById('inUom').value||'PCE',qty:jenis==='IN'?qty:0,category:rackArea,model:model}); }
     document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - Model: ${model} - tersimpan di Supabase`;
     document.getElementById('msg').style.color='#166534';
