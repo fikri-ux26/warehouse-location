@@ -177,6 +177,7 @@
   <a id="nav-Progress" onclick="setCat(this,'Progress')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>Progress</a>
   <a id="nav-Model" onclick="setCat(this,'Model')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>Model</a>
   <a id="nav-History" onclick="setCat(this,'History')"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</a>
+   <a id="nav-Scrap" onclick="setCat(this,'Scrap')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></span>Scrap</a>
   <hr>
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
@@ -323,9 +324,12 @@
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
 const RESET_CODE = "WHReset27";
-const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Incoming","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi"];
-const EXTRA_RACKS = [{area_group:"Incoming",rack_name:"Area Incoming",code_rack:"INC-00001"}];
-const MODEL_CODES = {
+const AREA_LIST = ["Assembly","Chemical","Container","Critical","Finish Good","Incoming","Injection","Kanopi","Material","Packaging","Small Rack","Verifikasi","Scrap"];
+const EXTRA_RACKS = [
+  {area_group:"Incoming",rack_name:"Area Incoming",code_rack:"INC-00001"},
+  {area_group:"Scrap",rack_name:"Area Scrap",code_rack:"SCR-0001"}
+];
+ const MODEL_CODES = {
   "QVC": ["SL#26721"],
   "LOWES": ["SD#25019","SL#23048","SL#24092","SL#25011"],
   "AT HOME": ["SL#24022"],
@@ -588,6 +592,7 @@ function badge(cat){
     'Small Rack':'#e0e7ff;color:#3730a3',
     'Verifikasi':'#d1fae5;color:#065f46',
     'Incoming':'#ccfbf1;color:#115e59'
+       'Scrap':'#e5e7eb;color:#374151'
   };
   let style = colors[cat] || '#eef2f7;color:#334155';
   return `<span class="badge" style="background:${style.split(';')[0]};color:${style.split(';')[1]}">${cat}</span>`;
@@ -617,6 +622,9 @@ function onAreaChange(){
   onRackChange();
   if(normArea(areaRaw)==='incoming'){
     document.getElementById('inKodeRak').value='INC-00001';
+  }
+  if(normArea(areaRaw)==='scrap'){
+    document.getElementById('inKodeRak').value='SCR-0001';
   }
 }
 function onRackChange(){
@@ -1091,7 +1099,7 @@ function setCat(el,cat){
     document.getElementById('inDesc').value='';
     document.getElementById('inUom').value='';
     document.getElementById('inQty').value='';
-    document.getElementById('inKodeRak').value=(cat==='Incoming'?'INC-00001':'');
+    document.getElementById('inKodeRak').value=(cat==='Incoming'?'INC-00001':cat==='Scrap'?'SCR-0001':'');
   }
   render();
 }
