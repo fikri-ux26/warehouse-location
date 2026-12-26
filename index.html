@@ -591,8 +591,8 @@ function badge(cat){
     'Packaging':'#fef3c7;color:#92400e',
     'Small Rack':'#e0e7ff;color:#3730a3',
     'Verifikasi':'#d1fae5;color:#065f46',
-    'Incoming':'#ccfbf1;color:#115e59'
-       'Scrap':'#e5e7eb;color:#374151'
+    'Incoming':'#ccfbf1;color:#115e59',
+    'Scrap':'#e5e7eb;color:#374151'
   };
   let style = colors[cat] || '#eef2f7;color:#334155';
   return `<span class="badge" style="background:${style.split(';')[0]};color:${style.split(';')[1]}">${cat}</span>`;
