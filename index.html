@@ -278,8 +278,8 @@
       <h3 style="font-size:18px">Target Per Hari</h3>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button id="progBtnToday" class="hist-filter-btn active" onclick="setProgressDate('today')">Hari Ini</button>
-        <button id="progBtnYest" class="hist-filter-btn" onclick="setProgressDate('yesterday')">Kemarin</button>
         <input type="date" id="progDatePick" onchange="setProgressDate(this.value)" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px;font-size:13px">
+        <button id="progBtnAll" class="hist-filter-btn" onclick="setProgressDate('all')">Semua Tanggal</button>
       </div>
     </div>
     <div id="mainCircles" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"></div>
@@ -984,19 +984,19 @@ function render(){
 }
 let progressDateFilter='today';
 function setProgressDate(mode){
-  if(mode==='today'||mode==='yesterday'){
+  if(mode==='today'||mode==='all'){
     progressDateFilter=mode;
     document.getElementById('progDatePick').value='';
   }else{
     progressDateFilter=mode;
   }
   let tb=document.getElementById('progBtnToday');
-  let yb=document.getElementById('progBtnYest');
+  let ab=document.getElementById('progBtnAll');
   if(tb) tb.classList.toggle('active',mode==='today');
-  if(yb) yb.classList.toggle('active',mode==='yesterday');
+  if(ab) ab.classList.toggle('active',mode==='all');
   renderProgress();
 }
-function getProgressDateStr(){
+ function getProgressDateStr(){
   if(progressDateFilter==='today') return getTodayWIB();
   if(progressDateFilter==='yesterday'){
     let d=new Date(getTodayWIB());
@@ -1007,15 +1007,15 @@ function getProgressDateStr(){
 }
 function renderProgress(){
   let dateStr=getProgressDateStr();
-  let dayTrx=TRX_LIST.filter(t=>(t.created_at||'').slice(0,10)===dateStr);
-  let cIn=dayTrx.filter(t=>t.jenis==='IN').length;
+  let dayTrx=progressDateFilter==='all' ? TRX_LIST.slice() : TRX_LIST.filter(t=>(t.created_at||'').slice(0,10)===dateStr);
+ let cIn=dayTrx.filter(t=>t.jenis==='IN').length;
   let cOut=dayTrx.filter(t=>t.jenis==='OUT').length;
   let totalDay=cIn+cOut;
   let pIn=totalDay?Math.round(cIn/totalDay*100):0;
   let pOut=totalDay?100-pIn:0;
   let pStok=cIn?Math.round(Math.max(0,cIn-cOut)/cIn*100):0;
-  let labelTanggal=progressDateFilter==='today'?'Hari Ini':progressDateFilter==='yesterday'?'Kemarin':dateStr;
-  let mains=[
+  let labelTanggal=progressDateFilter==='today'?'Hari Ini':progressDateFilter==='all'?'Semua Tanggal':dateStr;
+ let mains=[
     {pct:pIn,label:'Pemasukan',sub:`${labelTanggal}: ${cIn} transaksi`,badge:cIn+'x IN',badgeBg:'#e0f7ff',badgeColor:'#0891b2',color:'#00bcd4'},
     {pct:pOut,label:'Pengeluaran',sub:`${labelTanggal}: ${cOut} transaksi`,badge:cOut+'x OUT',badgeBg:'#ffe4ec',badgeColor:'#db2777',color:'#ec4899'},
     {pct:pStok,label:'Sisa Stok',sub:`${labelTanggal}: ${Math.max(0,cIn-cOut)} transaksi`,badge:'IN - OUT',badgeBg:'#dcfce7',badgeColor:'#16a34a',color:'#22c55e'},
