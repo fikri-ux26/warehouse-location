@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WAREHOUSE LOCATION</title>
+ <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
   body{background:#f8f9fb;color:#1a1a2e;display:flex;min-height:100vh}
@@ -184,6 +185,9 @@
   <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:0">
     <button class="btn-aksi" onclick="exportStockExcel()">Export Stok Excel</button>
     <button class="btn-aksi" onclick="hapusStokNol()">Hapus Stok 0</button>
+       <button class="btn-aksi" onclick="document.getElementById('fileMapping').click()">Upload Mapping Excel</button>
+    <button class="btn-aksi" onclick="downloadTemplateMapping()">Download Template Excel</button>
+    <input type="file" id="fileMapping" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUploadMapping(this)">
   </div>
   <a id="nav-All" onclick="setCat(this,'All')">All Location</a>
   <hr>
@@ -316,6 +320,25 @@
     <div style="display:flex;gap:10px;margin-top:12px">
       <button onclick="doResetByDate()" style="flex:1;background:#111;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;cursor:pointer">YA, RESET</button>
       <button onclick="closeResetModal()" style="flex:1;background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Batal</button>
+    </div>
+  </div>
+</div>
+ <div class="modal-bg" id="uploadModal">
+  <div class="modal" style="max-width:760px">
+    <h3>Upload Mapping Excel</h3>
+    <p id="uploadInfo" style="font-size:13px;color:#666;margin:8px 0"></p>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="uploadMode" value="tambah" checked style="width:auto"> Tambah QTY (kayak STOCK IN)</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="uploadMode" value="timpa" style="width:auto"> Timpa QTY (samain kayak di file)</label>
+    <div style="overflow:auto;max-height:300px;margin-top:12px">
+      <table style="min-width:0">
+        <thead><tr><th>AREA</th><th>KODE RAK</th><th>ITEM CODE</th><th>MODEL</th><th>QTY</th></tr></thead>
+        <tbody id="uploadTbody"></tbody>
+      </table>
+    </div>
+    <div id="uploadMsg" style="font-size:13px;margin-top:10px;color:#166534"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button id="btnImportMapping" onclick="importMapping()" style="flex:1;background:#111;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;cursor:pointer">IMPORT SEKARANG</button>
+      <button onclick="document.getElementById('uploadModal').style.display='none'" style="flex:1;background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Batal</button>
     </div>
   </div>
 </div>
@@ -1183,6 +1206,93 @@ async function doStock(jenis){
     showError('Gagal simpan: '+e.message);
     showToast('Gagal simpan - '+e.message,'error');
   }
+}
+ let UPLOAD_ROWS=[];
+function downloadTemplateMapping(){
+  let headers=['AREA','RACK','KODE RAK','ITEM CODE','ITEM DESCRIPTION','UOM','MODEL','KODE MODEL','QTY'];
+  let contoh=[['Material','Rack A','MAT-00001','RAW-000308','CONTOH DESKRIPSI','PCE','WALMART','MD#25130',100]];
+  downloadCSV('Template_Mapping.csv',headers,contoh);
+}
+async function handleUploadMapping(input){
+  let file=input.files[0];
+  input.value='';
+  if(!file) return;
+  try{
+    let buf=await file.arrayBuffer();
+    let wb=XLSX.read(buf);
+    let ws=wb.Sheets[wb.SheetNames[0]];
+    let json=XLSX.utils.sheet_to_json(ws,{defval:''});
+    UPLOAD_ROWS=json.map(r=>{
+      let o={};
+      Object.keys(r).forEach(k=>{ o[k.trim().toUpperCase()]=String(r[k]).trim(); });
+      return {
+        area:titleArea(o['AREA']||'Material'),
+        rack:o['RACK']||'',
+        code:(o['KODE RAK']||'').toUpperCase(),
+        item:(o['ITEM CODE']||'').toUpperCase(),
+        desc:(o['ITEM DESCRIPTION']||'').toUpperCase(),
+        uom:(o['UOM']||'PCE').toUpperCase(),
+        model:(o['MODEL']||'WALMART').toUpperCase(),
+        modelCode:(o['KODE MODEL']||'').toUpperCase(),
+        qty:Number(String(o['QTY']||'0').replace(/[^0-9.-]/g,''))
+      };
+    }).filter(r=>r.item&&r.code&&r.qty>0);
+    if(UPLOAD_ROWS.length===0){
+      alert('File kosong / judul kolomnya salah. Download Template dulu ya.');
+      return;
+    }
+    document.getElementById('uploadInfo').innerText=file.name+' : '+UPLOAD_ROWS.length+' baris siap diimport. Cek dulu di bawah ini.';
+    document.getElementById('uploadTbody').innerHTML=UPLOAD_ROWS.slice(0,50).map(r=>`<tr><td>${r.area}</td><td>${r.code}</td><td><b>${r.item}</b></td><td>${r.model}${r.modelCode?' - '+r.modelCode:''}</td><td><b>${r.qty}</b></td></tr>`).join('');
+    document.getElementById('uploadMsg').innerText=UPLOAD_ROWS.length>50?'Preview 50 baris pertama aja, sisanya tetap keimport.':'';
+    document.getElementById('uploadModal').style.display='flex';
+  }catch(e){
+    showError('Gagal baca file Excel: '+e.message);
+  }
+}
+async function importMapping(){
+  let mode=document.querySelector('input[name="uploadMode"]:checked').value;
+  let btn=document.getElementById('btnImportMapping');
+  let msgEl=document.getElementById('uploadMsg');
+  btn.disabled=true;
+  let stokAll=await supaGet('stock','select=*');
+  let stokMap={};
+  stokAll.forEach(s=>{ stokMap[s.item_code+'|'+s.code_rack]=s; });
+  let sukses=0,gagal=0;
+  for(let i=0;i<UPLOAD_ROWS.length;i++){
+    let r=UPLOAD_ROWS[i];
+    msgEl.innerText='Mengimport '+(i+1)+' dari '+UPLOAD_ROWS.length+' : '+r.item+' ke '+r.code+'...';
+    try{
+      if(!ITEM_MASTER[r.item]&&r.desc){
+        await supaPost('item_master',{item_code:r.item,item_name:r.desc,uom:r.uom});
+        ITEM_MASTER[r.item]={desc:r.desc,uom:r.uom};
+      }
+      let desc=r.desc||(ITEM_MASTER[r.item]?ITEM_MASTER[r.item].desc:'');
+      let model=r.modelCode?r.model+' - '+r.modelCode:r.model;
+      let key=r.item+'|'+r.code;
+      let ada=stokMap[key];
+      let qtyLama=ada?Number(ada.qty):0;
+      let qtyBaru=mode==='timpa'?r.qty:qtyLama+r.qty;
+      let selisih=qtyBaru-qtyLama;
+      if(ada){
+        await supaPatch('stock','id=eq.'+ada.id,{qty:qtyBaru,area:r.area,rack:r.rack||ada.rack,category:r.area,model:model,item_desc:desc,uom:r.uom});
+        ada.qty=qtyBaru;
+      }else{
+        let baru=await supaPost('stock',{area:r.area,rack:r.rack,code_rack:r.code,item_code:r.item,item_desc:desc,uom:r.uom,qty:qtyBaru,category:r.area,model:model});
+        stokMap[key]=baru[0];
+      }
+      if(selisih!==0){
+        await supaPost('stock_transaksi',{item_code:r.item,code_rack:r.code,jenis:selisih>0?'IN':'OUT',qty:Math.abs(selisih),model:model});
+      }
+      sukses++;
+    }catch(e){
+      gagal++;
+      console.log('Gagal',r,e);
+    }
+  }
+  btn.disabled=false;
+  msgEl.innerText='Selesai! Sukses '+sukses+' baris, gagal '+gagal+' baris.';
+  showToast('Import mapping selesai: '+sukses+' sukses, '+gagal+' gagal',gagal?'error':'success');
+  loadFromSupabase();
 }
 let timerKetik=null;
 function ketikHero(teks){
