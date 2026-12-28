@@ -665,6 +665,27 @@ async function loadFromSupabase(){
     EXTRA_RACKS.forEach(x=>{
       if(!RACKS_DB.some(r=>(r.code_rack||'').toUpperCase()===x.code_rack)) RACKS_DB.push(x);
     });
+       let fgRacks=[
+      {huruf:'A',nomor:7,tier:4},
+      {huruf:'B',nomor:29,tier:4},
+      {huruf:'C',nomor:29,tier:4},
+      {huruf:'D',nomor:29,tier:3},
+      {huruf:'E',nomor:29,tier:3},
+      {huruf:'F',nomor:29,tier:3},
+      {huruf:'G',nomor:29,tier:3}
+    ];
+    fgRacks.forEach(cfg=>{
+      for(let nomor=1;nomor<=cfg.nomor;nomor++){
+        for(let tier=1;tier<=cfg.tier;tier++){
+          for(let posisi=1;posisi<=2;posisi++){
+            let kode='F'+cfg.huruf+String(nomor).padStart(2,'0')+tier+posisi;
+            if(!RACKS_DB.some(r=>(r.code_rack||'').toUpperCase()===kode)){
+              RACKS_DB.push({area_group:'Finish Good',rack_name:'Rack '+cfg.huruf,code_rack:kode});
+            }
+          }
+        }
+      }
+    });
     onAreaChange();
     onModelChange();
     let master=await supaGet('item_master','select=*');
