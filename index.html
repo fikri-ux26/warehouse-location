@@ -257,23 +257,38 @@
       <button id="stockNext" onclick="stockNext()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">Berikutnya ›</button>
     </div>
   </div>
- <div class="card" id="denahCard" style="display:none">
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-    <b>Denah 3D</b>
-    <select id="denahArea" onchange="isiDenahRack()" style="height:38px;padding:0 10px;border:1.5px solid #ddd;border-radius:8px"></select>
-    <select id="denahRack" onchange="gambarDenah()" style="height:38px;padding:0 10px;border:1.5px solid #ddd;border-radius:8px"></select>
-    <span style="font-size:12px"><span style="display:inline-block;width:12px;height:12px;background:#2563eb;border-radius:3px"></span> Terisi</span>
-    <span style="font-size:12px"><span style="display:inline-block;width:12px;height:12px;background:#e2e8f0;border-radius:3px"></span> Kosong</span>
-    <span id="denahInfo" style="font-size:12px;color:#64748b"></span>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 280px;gap:14px">
-    <div id="denahWrap" style="height:520px;background:linear-gradient(#dbeafe,#f8fafc);border-radius:14px;overflow:hidden;cursor:grab;touch-action:none"></div>
-    <div id="denahDetail" style="font-size:13px;color:#64748b;border:1.5px solid #eef2f7;border-radius:14px;padding:14px;overflow:auto;max-height:520px">
-      Drag buat muter, scroll buat zoom.<br><br>Klik slot raknya, misal <b>A1112</b>, isinya muncul di sini.
+<div class="card" id="denahCard" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:20px;font-weight:900;color:#0f2040">Denah 3D</div>
+      <div style="font-size:12px;color:#64748b">Layout Rack &bull; Terhubung ke Supabase <span style="color:#16a34a;font-weight:800">&bull; Live dari Supabase</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="denahArea" onchange="isiDenahRack()" style="height:38px;padding:0 10px;border:1.5px solid #ddd;border-radius:10px;font-weight:700"></select>
+      <select id="denahRack" onchange="gambarDenah()" style="height:38px;padding:0 10px;border:1.5px solid #ddd;border-radius:10px;font-weight:700"></select>
     </div>
   </div>
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:14px;margin-top:14px">
+    <div style="position:relative">
+      <div id="denahWrap" style="height:540px;background:linear-gradient(#bfdbfe,#e2e8f0);border-radius:16px;overflow:hidden;cursor:grab;touch-action:none"></div>
+      <div style="position:absolute;left:12px;bottom:12px;background:#fff;border-radius:12px;padding:10px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.15)">
+        <b>Keterangan</b><br>
+        <span style="display:inline-block;width:11px;height:11px;background:#2563eb;border-radius:3px"></span> Rak Terisi <b id="legTerisi" style="float:right;margin-left:24px">0 slot</b><br>
+        <span style="display:inline-block;width:11px;height:11px;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:3px"></span> Rak Kosong <b id="legKosong" style="float:right;margin-left:24px">0 slot</b><br>
+        <span id="denahInfo" style="color:#64748b"></span>
+      </div>
+      <div style="position:absolute;right:12px;bottom:12px;background:#fff;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.15)">Drag buat memutar 360&deg; &bull; Scroll untuk zoom &bull; Klik rack untuk detail</div>
+    </div>
+    <div id="denahDetail" style="font-size:13px;color:#334155;border:1.5px solid #eef2f7;border-radius:16px;padding:16px;overflow:auto;max-height:540px;background:#fff"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px">
+    <div style="border:1.5px solid #eef2f7;border-radius:14px;padding:14px"><div style="font-size:11px;color:#94a3b8;font-weight:800">TOTAL RACK</div><div id="statRack" style="font-size:24px;font-weight:900;color:#0f2040">0</div><div id="statRackSub" style="font-size:11px;color:#64748b">-</div></div>
+    <div style="border:1.5px solid #eef2f7;border-radius:14px;padding:14px"><div style="font-size:11px;color:#94a3b8;font-weight:800">SLOT TERISI</div><div id="statTerisi" style="font-size:24px;font-weight:900;color:#2563eb">0</div><div id="statTerisiSub" style="font-size:11px;color:#64748b">-</div></div>
+    <div style="border:1.5px solid #eef2f7;border-radius:14px;padding:14px"><div style="font-size:11px;color:#94a3b8;font-weight:800">SLOT KOSONG</div><div id="statKosong" style="font-size:24px;font-weight:900;color:#0f2040">0</div><div id="statKosongSub" style="font-size:11px;color:#64748b">-</div></div>
+    <div style="border:1.5px solid #eef2f7;border-radius:14px;padding:14px"><div style="font-size:11px;color:#94a3b8;font-weight:800">SUMBER DATA</div><div style="font-size:20px;font-weight:900;color:#0f2040">Supabase</div><div style="font-size:11px;color:#16a34a;font-weight:700">&bull; Live &bull; koordinat sinkron</div></div>
+  </div>
 </div>
-  <div class="card" id="historyCard" style="display:none">
+ <div class="card" id="historyCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 12px">Default nampilin <b>HARI INI</b> aja biar enteng. Kalau hari ini 100 transaksi = 5 halaman x 20. Besok otomatis kosong lagi mulai halaman 1. Data lama tidak dihapus, ganti tanggal / klik Semua Tanggal buat liat yang lama.</p>
     <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
       <label style="font-size:13px">Dari: <input type="date" id="histDateFrom" onchange="histPage=1;updateHistBtn('');renderHistory()" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px"></label>
@@ -1378,46 +1393,78 @@ function gambarDenah(){
   let racks=[...new Set(rows.map(r=>r.rack_name))].sort();
   let isi={}; DATA.forEach(d=>{ if(Number(d.qty)>0){ let k=(d.code||'').toUpperCase(); (isi[k]=isi[k]||[]).push(d); } });
   let wrap=document.getElementById('denahWrap');
-  if(!denah.renderer){
-    denah.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-    wrap.appendChild(denah.renderer.domElement);
-    pasangKontrolDenah();
-  }
-  denah.renderer.setSize(wrap.clientWidth,520);
+  if(!denah.renderer){ denah.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); wrap.appendChild(denah.renderer.domElement); pasangKontrolDenah(); }
+  denah.renderer.setSize(wrap.clientWidth,540);
   denah.scene=new THREE.Scene();
-  denah.camera=new THREE.PerspectiveCamera(45,wrap.clientWidth/520,0.1,500);
-  denah.scene.add(new THREE.AmbientLight(0xffffff,0.85));
-  let sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(30,50,20); denah.scene.add(sun);
-  let items=[]; let maxBay=1;
+  denah.scene.fog=new THREE.Fog(0xdbeafe,70,160);
+  denah.camera=new THREE.PerspectiveCamera(45,wrap.clientWidth/540,0.1,500);
+  denah.scene.add(new THREE.AmbientLight(0xffffff,0.9));
+  let sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(35,55,25); denah.scene.add(sun);
+  let items=[],maxBay=1;
   racks.forEach((rackName,ri)=>{
     let codes=rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()).sort();
-    let aisle=ri>=Math.ceil(racks.length/2)?5:0;
-    let z=ri*3.2+aisle;
-    codes.forEach((code,i)=>{
-      let p=parseKode(code,i); maxBay=Math.max(maxBay,p.bay);
-      items.push({code:code,rack:rackName,x:p.bay*1.05,y:p.tier*0.75,z:z+(p.pos-1)*0.85});
-    });
-    denah.scene.add(labelRack(rackName,2,4.6,z));
+    let aisle=ri>=Math.ceil(racks.length/2)?6:0;
+    let z=ri*3.4+aisle; let rackMax=1;
+    codes.forEach((code,i)=>{ let p=parseKode(code,i); maxBay=Math.max(maxBay,p.bay); rackMax=Math.max(rackMax,p.bay);
+      items.push({code:code,rack:rackName,x:p.bay*1.05,y:p.tier*0.78,z:z+(p.pos-1)*0.9}); });
+    let frameMat=new THREE.MeshStandardMaterial({color:0xea580c,roughness:0.5});
+    for(let b=1;b<=rackMax+1;b++){ [0,0.9].forEach(dz=>{
+      let post=new THREE.Mesh(new THREE.BoxGeometry(0.09,3.6,0.09),frameMat);
+      post.position.set(b*1.05-0.5,1.8,z+dz); denah.scene.add(post); }); }
+    for(let t=1;t<=4;t++){ [0,0.9].forEach(dz=>{
+      let beam=new THREE.Mesh(new THREE.BoxGeometry(rackMax*1.05,0.09,0.09),frameMat);
+      beam.position.set(rackMax*0.55,t*0.78-0.36,z+dz); denah.scene.add(beam); }); }
+    let huruf=rackName.replace(/rack/i,'').trim()||rackName;
+    denah.scene.add(labelRack(huruf,2,4.4,z));
   });
-  let floor=new THREE.Mesh(new THREE.PlaneGeometry(maxBay*1.05+8,racks.length*3.2+12),new THREE.MeshStandardMaterial({color:0xe8eef5}));
-  floor.rotation.x=-Math.PI/2; floor.position.set(maxBay*0.55,0,racks.length*1.6);
-  denah.scene.add(floor);
+  let floor=new THREE.Mesh(new THREE.PlaneGeometry(maxBay*1.05+14,racks.length*3.4+18),new THREE.MeshStandardMaterial({color:0xcbd5e1}));
+  floor.rotation.x=-Math.PI/2; floor.position.set(maxBay*0.55,0,racks.length*1.7+2); denah.scene.add(floor);
+  let aisleZ=Math.ceil(racks.length/2)*3.4+3;
+  for(let x=2;x<maxBay;x+=2){ let strip=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.16),new THREE.MeshBasicMaterial({color:0xffffff}));
+    strip.rotation.x=-Math.PI/2; strip.position.set(x,0.02,aisleZ); denah.scene.add(strip); }
   denah.codes=items;
-  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.95,0.62,0.75),new THREE.MeshStandardMaterial({roughness:0.6}),items.length);
-  let dummy=new THREE.Object3D(); let terisi=0;
-  items.forEach((it,i)=>{
-    dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix();
-    denah.mesh.setMatrixAt(i,dummy.matrix);
+  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.92,0.6,0.8),new THREE.MeshStandardMaterial({roughness:0.55}),items.length);
+  let dummy=new THREE.Object3D(),terisi=0;
+  items.forEach((it,i)=>{ dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix(); denah.mesh.setMatrixAt(i,dummy.matrix);
     let ada=!!isi[it.code]; if(ada) terisi++;
-    denah.mesh.setColorAt(i,new THREE.Color(ada?0x2563eb:0xe2e8f0));
-  });
+    denah.mesh.setColorAt(i,new THREE.Color(ada?(i%3===0?0x1d4ed8:i%3===1?0x2563eb:0x3b82f6):0xf1f5f9)); });
   denah.scene.add(denah.mesh);
-  denah.target=new THREE.Vector3(maxBay*0.55,1.2,racks.length*1.6);
-  denah.radius=Math.max(28,maxBay*1.5);
-  document.getElementById('denahInfo').innerText=area+(rackPilih?' - '+rackPilih:'')+': terisi '+terisi+' dari '+items.length+' slot';
+  denah.target=new THREE.Vector3(maxBay*0.55,1.1,racks.length*1.7);
+  denah.radius=Math.max(30,maxBay*1.55);
+  let kosong=items.length-terisi, pct=items.length?Math.round(terisi/items.length*100):0;
+  document.getElementById('legTerisi').innerText=terisi.toLocaleString('id-ID')+' slot';
+  document.getElementById('legKosong').innerText=kosong.toLocaleString('id-ID')+' slot';
+  document.getElementById('denahInfo').innerText='Total '+racks.length+' Rack • '+items.length.toLocaleString('id-ID')+' Slot';
+  document.getElementById('statRack').innerText=racks.length;
+  document.getElementById('statRackSub').innerText=area+(rackPilih?' - '+rackPilih:'');
+  document.getElementById('statTerisi').innerText=terisi.toLocaleString('id-ID');
+  document.getElementById('statTerisiSub').innerText=pct+'% dari total';
+  document.getElementById('statKosong').innerText=kosong.toLocaleString('id-ID');
+  document.getElementById('statKosongSub').innerText=(100-pct)+'% dari total';
+  panelDenah(area,rackPilih||'Semua Rack','',items.length,terisi,[]);
   renderDenah();
 }
-function renderDenah(){
+function panelDenah(area,rackName,code,kapasitas,terisi,isi){
+  let kosong=kapasitas-terisi, pct=kapasitas?Math.round(terisi/kapasitas*100):0;
+  let huruf=rackName.replace(/rack/i,'').trim().charAt(0).toUpperCase()||'R';
+  document.getElementById('denahDetail').innerHTML=
+    '<div style="display:flex;gap:10px;align-items:center"><div style="width:38px;height:38px;border-radius:10px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px">'+huruf+'</div>'+
+    '<div><div style="font-size:17px;font-weight:900;color:#0f2040">'+rackName+(code?' - '+code:'')+'</div>'+
+    '<div style="font-size:11px;color:#64748b">Area '+area+' • Level 1-4</div></div>'+
+    '<span style="margin-left:auto;font-size:11px;font-weight:800;color:#2563eb;background:#dbeafe;padding:4px 9px;border-radius:999px">Terisi '+pct+'%</span></div>'+
+    '<div style="height:7px;background:#e2e8f0;border-radius:999px;margin:14px 0"><div style="height:7px;width:'+pct+'%;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:999px"></div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr auto;gap:7px;font-size:12px">'+
+    '<span style="color:#64748b">Sumber Data</span><b>Supabase</b>'+
+    '<span style="color:#64748b">Kapasitas</span><b>'+kapasitas.toLocaleString('id-ID')+' slot</b>'+
+    '<span style="color:#64748b">Terisi</span><b style="color:#2563eb">'+terisi.toLocaleString('id-ID')+' slot</b>'+
+    '<span style="color:#64748b">Kosong</span><b>'+kosong.toLocaleString('id-ID')+' slot</b></div>'+
+    '<div style="font-weight:900;color:#0f2040;margin:16px 0 8px">Isi Rak'+(code?' ('+code+')':'')+'</div>'+
+    (isi.length?isi.map(d=>'<div style="display:flex;gap:10px;align-items:center;border:1.5px solid #eef2f7;border-radius:12px;padding:10px;margin-bottom:8px"><div style="width:34px;height:34px;border-radius:9px;background:#dbeafe;display:flex;align-items:center;justify-content:center">📦</div><div style="flex:1;min-width:0"><b>'+d.item+'</b><div style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.desc+'</div></div><span style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:4px 8px;border-radius:8px">'+d.qty+' '+d.uom+'</span></div>').join('')
+    :'<div style="font-size:12px;color:#94a3b8">'+(code?'Slot Kosong, belum ada stoknya.':'Klik salah satu slot rak di denah, isinya muncul di sini.')+'</div>')+
+    '<button onclick="document.getElementById(\'inKodeRak\').focus()" style="width:100%;margin-top:12px;background:#2563eb;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;cursor:pointer">Lihat Detail Stok</button>';
+}
+ yang pertama ini?
+  function renderDenah(){
   if(!denah.renderer||!denah.camera) return;
   denah.camera.position.set(
     denah.target.x+denah.radius*Math.sin(denah.phi)*Math.sin(denah.theta),
@@ -1446,12 +1493,10 @@ function klikDenah(e){
   let hit=ray.intersectObject(denah.mesh)[0]; if(!hit) return;
   let it=denah.codes[hit.instanceId];
   let area=document.getElementById('denahArea').value;
+  let codesRack=denah.codes.filter(c=>c.rack===it.rack);
+  let terisi=codesRack.filter(c=>DATA.some(d=>(d.code||'').toUpperCase()===c.code&&Number(d.qty)>0)).length;
   let isi=DATA.filter(d=>(d.code||'').toUpperCase()===it.code&&Number(d.qty)>0);
-  document.getElementById('denahDetail').innerHTML=
-    '<div style="font-size:11px;color:#94a3b8;font-weight:800">AREA '+area.toUpperCase()+' - '+it.rack.toUpperCase()+'</div>'+
-    '<div style="font-size:24px;font-weight:900;color:#0f2040;margin:4px 0 10px">'+it.code+'</div>'+
-    (isi.length?isi.map(d=>'<b>'+d.item+'</b><br>'+d.desc+'<br><b>Qty: '+d.qty+' '+d.uom+'</b>'+(d.model?'<br><span style="color:#2563eb;font-weight:700">'+d.model+'</span>':'')).join('<hr style="border:none;border-top:1px solid #eee;margin:10px 0">')
-    :'<span style="color:#94a3b8">Kosong, belum ada stoknya.</span>');
+  panelDenah(area,it.rack,it.code,codesRack.length,terisi,isi);
   document.getElementById('inKodeRak').value=it.code;
 }
  ketikHero(document.getElementById('heroSub').innerText);
