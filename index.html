@@ -1464,7 +1464,7 @@ function gambarDenah(){
   denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
   denah.theta=0.65; denah.phi=0.98;
   denah.radius=Math.max(34,xMax*1.25);
-let kosong=items.length-terisi, pct=items.length?Math.round(terisi/items.length*100):0;
+pct=items.length?Math.round(terisi/items.length*100):0;
                           document.getElementById('legTerisi').innerText=terisi.toLocaleString('id-ID')+' slot';
   document.getElementById('legKosong').innerText=kosong.toLocaleString('id-ID')+' slot';
   document.getElementById('denahInfo').innerText='Total '+racks.length+' Rack • '+items.length.toLocaleString('id-ID')+' Slot';
