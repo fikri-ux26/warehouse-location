@@ -1398,7 +1398,7 @@ function parseKode(code,idx){
   let cv=document.createElement('canvas'); cv.width=256; cv.height=64;
   let cx=cv.getContext('2d'); cx.fillStyle='#0f2040'; cx.font='bold 34px Arial'; cx.textAlign='center'; cx.fillText(text,128,42);
   let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
-  sp.position.set(x,y,z); sp.scale.set(text.length>2?6:1.6,text.length>2?1.5:0.4,1); return sp;
+  sp.position.set(x,y,z); sp.scale.set(text.length>4?1.1:text.length>2?6:1.6,text.length>4?0.28:text.length>2?1.5:0.4,1); return sp;
  }
 function gambarDenah(){
   if(typeof THREE==='undefined'){ document.getElementById('denahDetail').innerText='Library 3D gagal loading, cek internet.'; return; }
@@ -1419,8 +1419,8 @@ function gambarDenah(){
   let xBay=b=>b*1.05+Math.floor((b-1)/10)*1.8;
   let items=[],maxBay=1;
   racks.forEach((rackName,ri)=>{
-    let codes=rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()).sort();
-    let z=Math.floor(ri/2)*5.4+(ri%2)*1.15;
+    let codes=[...new Set(rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()))].sort();
+   let z=Math.floor(ri/2)*5.4+(ri%2)*1.15;
     let rackMax=1;
     codes.forEach((code,i)=>{ let p=parseKode(code,i); maxBay=Math.max(maxBay,Math.ceil(p.bay)); rackMax=Math.max(rackMax,Math.ceil(p.bay));
       items.push({code:code,codes:[code],rack:rackName,x:xBay(p.bay)+(p.pos===1?-0.26:0.26),y:p.tier*0.82,z:z+0.23}); });
@@ -1455,12 +1455,13 @@ function gambarDenah(){
     strip.rotation.x=-Math.PI/2; strip.position.set(xMax/2,0.02,pair*5.4-2.2); denah.scene.add(strip);
   }
   denah.codes=items;
-  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.96,0.66,0.9),new THREE.MeshStandardMaterial({roughness:0.5}),items.length);
-  denah.mesh.castShadow=true;
-  let dummy=new THREE.Object3D(),terisi=0;
+  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.44,0.6,0.82),new THREE.MeshStandardMaterial({roughness:0.5}),items.length);
+  denah.mesh.castShadow=false;
+ let dummy=new THREE.Object3D(),terisi=0;
   items.forEach((it,i)=>{ dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix(); denah.mesh.setMatrixAt(i,dummy.matrix);
             let ada=!!isi[it.code]; if(ada) terisi++;
     denah.mesh.setColorAt(i,new THREE.Color(ada?(i%3===0?0xb45309:i%3===1?0xd97706:0x92400e):0xf1f5f9));
+                              if(ada) denah.scene.add(labelRack(it.code,it.x,it.y,it.z-0.48));
   });
   denah.scene.add(denah.mesh);
   denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
