@@ -178,7 +178,8 @@
   <a id="nav-Progress" onclick="setCat(this,'Progress')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>Progress</a>
   <a id="nav-Model" onclick="setCat(this,'Model')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>Model</a>
   <a id="nav-History" onclick="setCat(this,'History')"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</a>
-   <a id="nav-Scrap" onclick="setCat(this,'Scrap')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></span>Scrap</a>
+<a id="nav-Denah" onclick="showDenah()"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg></span>Denah 3D</a>
+ <a id="nav-Scrap" onclick="setCat(this,'Scrap')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></span>Scrap</a>
   <hr>
   <div class="cap">DATA</div>
   <a id="nav-Master" onclick="setCat(this,'Master')">Master <span style="font-size:11px;opacity:.7">+ Tambah Item</span></a>
@@ -256,6 +257,22 @@
       <button id="stockNext" onclick="stockNext()" style="padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:700">Berikutnya ›</button>
     </div>
   </div>
+ <div class="card" id="denahCard" style="display:none">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+    <b>Denah 3D</b>
+    <select id="denahArea" onchange="isiDenahRack()" style="height:38px;padding:0 10px;border:1.5px solid #ddd;border-radius:8px"></select>
+    <select id="denahRack" onchange="gambarDenah()" style="height:38px;padding:0 10px;border:1.5px solid #ddd;border-radius:8px"></select>
+    <span style="font-size:12px"><span style="display:inline-block;width:12px;height:12px;background:#2563eb;border-radius:3px"></span> Terisi</span>
+    <span style="font-size:12px"><span style="display:inline-block;width:12px;height:12px;background:#e2e8f0;border-radius:3px"></span> Kosong</span>
+    <span id="denahInfo" style="font-size:12px;color:#64748b"></span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:14px">
+    <div id="denahWrap" style="height:520px;background:linear-gradient(#dbeafe,#f8fafc);border-radius:14px;overflow:hidden;cursor:grab;touch-action:none"></div>
+    <div id="denahDetail" style="font-size:13px;color:#64748b;border:1.5px solid #eef2f7;border-radius:14px;padding:14px;overflow:auto;max-height:520px">
+      Drag buat muter, scroll buat zoom.<br><br>Klik slot raknya, misal <b>A1112</b>, isinya muncul di sini.
+    </div>
+  </div>
+</div>
   <div class="card" id="historyCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 12px">Default nampilin <b>HARI INI</b> aja biar enteng. Kalau hari ini 100 transaksi = 5 halaman x 20. Besok otomatis kosong lagi mulai halaman 1. Data lama tidak dihapus, ganti tanggal / klik Semua Tanggal buat liat yang lama.</p>
     <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
@@ -343,6 +360,7 @@
   </div>
 </div>
 <div id="sidebarOverlay" onclick="toggleSidebar()"></div>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const SUPABASE_URL = "https://bmkfrhaqcuhwqsbeujrh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_R0IjVuhkm3_1dchF9B-BsA_5eXCRA4r";
@@ -1326,7 +1344,117 @@ function ketikHero(teks){
     if(i>=teks.length) clearInterval(timerKetik);
   },28);
 }
-ketikHero(document.getElementById('heroSub').innerText);
+let denah={scene:null,camera:null,renderer:null,mesh:null,codes:[],theta:0.7,phi:0.9,radius:60,target:null};
+function showDenah(){
+  document.getElementById('denahCard').style.display='block';
+  let areas=[...new Set(RACKS_DB.map(r=>titleArea(r.area_group)).filter(Boolean))].sort();
+  let sel=document.getElementById('denahArea'); let cur=sel.value||document.getElementById('inArea').value;
+  sel.innerHTML=areas.map(a=>'<option '+(a===cur?'selected':'')+'>'+a+'</option>').join('');
+  isiDenahRack();
+  document.getElementById('denahCard').scrollIntoView({behavior:'smooth'});
+}
+function isiDenahRack(){
+  let area=document.getElementById('denahArea').value;
+  let racks=[...new Set(RACKS_DB.filter(r=>normArea(r.area_group)===normArea(area)).map(r=>r.rack_name).filter(Boolean))].sort();
+  document.getElementById('denahRack').innerHTML='<option value="">Semua Rack</option>'+racks.map(r=>'<option>'+r+'</option>').join('');
+  gambarDenah();
+}
+function parseKode(code,idx){
+  let m=code.match(/(\d{2})(\d)(\d)$/);
+  if(m) return {bay:Number(m[1]),tier:Number(m[2]),pos:Number(m[3])};
+  return {bay:(idx%20)+1,tier:Math.floor(idx/20)%4+1,pos:1};
+}
+function labelRack(text,x,y,z){
+  let cv=document.createElement('canvas'); cv.width=256; cv.height=64;
+  let cx=cv.getContext('2d'); cx.fillStyle='#0f2040'; cx.font='bold 34px Arial'; cx.textAlign='center'; cx.fillText(text,128,42);
+  let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+  sp.position.set(x,y,z); sp.scale.set(6,1.5,1); return sp;
+}
+function gambarDenah(){
+  if(typeof THREE==='undefined'){ document.getElementById('denahDetail').innerText='Library 3D gagal loading, cek internet.'; return; }
+  let area=document.getElementById('denahArea').value;
+  let rackPilih=document.getElementById('denahRack').value;
+  let rows=RACKS_DB.filter(r=>normArea(r.area_group)===normArea(area)&&(!rackPilih||r.rack_name===rackPilih));
+  let racks=[...new Set(rows.map(r=>r.rack_name))].sort();
+  let isi={}; DATA.forEach(d=>{ if(Number(d.qty)>0){ let k=(d.code||'').toUpperCase(); (isi[k]=isi[k]||[]).push(d); } });
+  let wrap=document.getElementById('denahWrap');
+  if(!denah.renderer){
+    denah.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    wrap.appendChild(denah.renderer.domElement);
+    pasangKontrolDenah();
+  }
+  denah.renderer.setSize(wrap.clientWidth,520);
+  denah.scene=new THREE.Scene();
+  denah.camera=new THREE.PerspectiveCamera(45,wrap.clientWidth/520,0.1,500);
+  denah.scene.add(new THREE.AmbientLight(0xffffff,0.85));
+  let sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(30,50,20); denah.scene.add(sun);
+  let items=[]; let maxBay=1;
+  racks.forEach((rackName,ri)=>{
+    let codes=rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()).sort();
+    let aisle=ri>=Math.ceil(racks.length/2)?5:0;
+    let z=ri*3.2+aisle;
+    codes.forEach((code,i)=>{
+      let p=parseKode(code,i); maxBay=Math.max(maxBay,p.bay);
+      items.push({code:code,rack:rackName,x:p.bay*1.05,y:p.tier*0.75,z:z+(p.pos-1)*0.85});
+    });
+    denah.scene.add(labelRack(rackName,2,4.6,z));
+  });
+  let floor=new THREE.Mesh(new THREE.PlaneGeometry(maxBay*1.05+8,racks.length*3.2+12),new THREE.MeshStandardMaterial({color:0xe8eef5}));
+  floor.rotation.x=-Math.PI/2; floor.position.set(maxBay*0.55,0,racks.length*1.6);
+  denah.scene.add(floor);
+  denah.codes=items;
+  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.95,0.62,0.75),new THREE.MeshStandardMaterial({roughness:0.6}),items.length);
+  let dummy=new THREE.Object3D(); let terisi=0;
+  items.forEach((it,i)=>{
+    dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix();
+    denah.mesh.setMatrixAt(i,dummy.matrix);
+    let ada=!!isi[it.code]; if(ada) terisi++;
+    denah.mesh.setColorAt(i,new THREE.Color(ada?0x2563eb:0xe2e8f0));
+  });
+  denah.scene.add(denah.mesh);
+  denah.target=new THREE.Vector3(maxBay*0.55,1.2,racks.length*1.6);
+  denah.radius=Math.max(28,maxBay*1.5);
+  document.getElementById('denahInfo').innerText=area+(rackPilih?' - '+rackPilih:'')+': terisi '+terisi+' dari '+items.length+' slot';
+  renderDenah();
+}
+function renderDenah(){
+  if(!denah.renderer||!denah.camera) return;
+  denah.camera.position.set(
+    denah.target.x+denah.radius*Math.sin(denah.phi)*Math.sin(denah.theta),
+    denah.target.y+denah.radius*Math.cos(denah.phi),
+    denah.target.z+denah.radius*Math.sin(denah.phi)*Math.cos(denah.theta)
+  );
+  denah.camera.lookAt(denah.target);
+  denah.renderer.render(denah.scene,denah.camera);
+}
+function pasangKontrolDenah(){
+  let el=denah.renderer.domElement; let drag=null,moved=0;
+  el.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY}; moved=0; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    let dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved+=Math.abs(dx)+Math.abs(dy);
+    denah.theta-=dx*0.006; denah.phi=Math.min(1.45,Math.max(0.25,denah.phi-dy*0.006));
+    drag={x:e.clientX,y:e.clientY}; renderDenah();
+  });
+  el.addEventListener('pointerup',e=>{ drag=null; if(moved<6) klikDenah(e); });
+  el.addEventListener('wheel',e=>{ e.preventDefault(); denah.radius=Math.min(140,Math.max(10,denah.radius+e.deltaY*0.05)); renderDenah(); },{passive:false});
+}
+function klikDenah(e){
+  let rect=denah.renderer.domElement.getBoundingClientRect();
+  let mouse=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  let ray=new THREE.Raycaster(); ray.setFromCamera(mouse,denah.camera);
+  let hit=ray.intersectObject(denah.mesh)[0]; if(!hit) return;
+  let it=denah.codes[hit.instanceId];
+  let area=document.getElementById('denahArea').value;
+  let isi=DATA.filter(d=>(d.code||'').toUpperCase()===it.code&&Number(d.qty)>0);
+  document.getElementById('denahDetail').innerHTML=
+    '<div style="font-size:11px;color:#94a3b8;font-weight:800">AREA '+area.toUpperCase()+' - '+it.rack.toUpperCase()+'</div>'+
+    '<div style="font-size:24px;font-weight:900;color:#0f2040;margin:4px 0 10px">'+it.code+'</div>'+
+    (isi.length?isi.map(d=>'<b>'+d.item+'</b><br>'+d.desc+'<br><b>Qty: '+d.qty+' '+d.uom+'</b>'+(d.model?'<br><span style="color:#2563eb;font-weight:700">'+d.model+'</span>':'')).join('<hr style="border:none;border-top:1px solid #eee;margin:10px 0">')
+    :'<span style="color:#94a3b8">Kosong, belum ada stoknya.</span>');
+  document.getElementById('inKodeRak').value=it.code;
+}
+ ketikHero(document.getElementById('heroSub').innerText);
 onModelChange();
 setHistToday();
 loadFromSupabase();
