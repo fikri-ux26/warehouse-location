@@ -1011,6 +1011,8 @@ function render(){
   let isModel=currentCat==='Model';
   let isHistory=currentCat==='History';
   let isMaster=currentCat==='Master';
+   document.getElementById('denahCard').style.display='none';
+  document.querySelector('.hero').style.display='block';
   document.getElementById('tableCard').style.display=(isProgress||isModel||isHistory||isMaster)?'none':'block';
   document.getElementById('progressCard').style.display=isProgress?'block':'none';
   document.getElementById('modelCard').style.display=isModel?'block':'none';
@@ -1361,14 +1363,23 @@ function ketikHero(teks){
 }
 let denah={scene:null,camera:null,renderer:null,mesh:null,codes:[],theta:0.7,phi:0.9,radius:60,target:null};
 function showDenah(){
+  currentCat='Denah';
+  document.querySelector('.hero').style.display='none';
+  document.getElementById('tableCard').style.display='none';
+  document.getElementById('masterCard').style.display='none';
+  document.getElementById('historyCard').style.display='none';
+  document.getElementById('progressCard').style.display='none';
+  document.getElementById('modelCard').style.display='none';
   document.getElementById('denahCard').style.display='block';
+  document.querySelectorAll('aside a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('nav-Denah').classList.add('active');
   let areas=[...new Set(RACKS_DB.map(r=>titleArea(r.area_group)).filter(Boolean))].sort();
   let sel=document.getElementById('denahArea'); let cur=sel.value||document.getElementById('inArea').value;
   sel.innerHTML=areas.map(a=>'<option '+(a===cur?'selected':'')+'>'+a+'</option>').join('');
   isiDenahRack();
-  document.getElementById('denahCard').scrollIntoView({behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function isiDenahRack(){
+ function isiDenahRack(){
   let area=document.getElementById('denahArea').value;
   let racks=[...new Set(RACKS_DB.filter(r=>normArea(r.area_group)===normArea(area)).map(r=>r.rack_name).filter(Boolean))].sort();
   document.getElementById('denahRack').innerHTML='<option value="">Semua Rack</option>'+racks.map(r=>'<option>'+r+'</option>').join('');
