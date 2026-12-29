@@ -1404,44 +1404,58 @@ function gambarDenah(){
   let racks=[...new Set(rows.map(r=>r.rack_name))].sort();
   let isi={}; DATA.forEach(d=>{ if(Number(d.qty)>0){ let k=(d.code||'').toUpperCase(); (isi[k]=isi[k]||[]).push(d); } });
   let wrap=document.getElementById('denahWrap');
-  if(!denah.renderer){ denah.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); wrap.appendChild(denah.renderer.domElement); pasangKontrolDenah(); }
+  if(!denah.renderer){ denah.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); denah.renderer.shadowMap.enabled=true; wrap.appendChild(denah.renderer.domElement); pasangKontrolDenah(); }
   denah.renderer.setSize(wrap.clientWidth,540);
+  denah.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
   denah.scene=new THREE.Scene();
-  denah.scene.fog=new THREE.Fog(0xdbeafe,70,160);
-  denah.camera=new THREE.PerspectiveCamera(45,wrap.clientWidth/540,0.1,500);
-  denah.scene.add(new THREE.AmbientLight(0xffffff,0.9));
-  let sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(35,55,25); denah.scene.add(sun);
+  denah.scene.fog=new THREE.Fog(0xdbeafe,90,190);
+  denah.camera=new THREE.PerspectiveCamera(42,wrap.clientWidth/540,0.1,500);
+  denah.scene.add(new THREE.AmbientLight(0xffffff,0.95));
+  let sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(35,55,25); sun.castShadow=true; denah.scene.add(sun);
+  let xBay=b=>b*1.05+Math.floor((b-1)/10)*1.8;
   let items=[],maxBay=1;
   racks.forEach((rackName,ri)=>{
     let codes=rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()).sort();
-    let aisle=ri>=Math.ceil(racks.length/2)?6:0;
-    let z=ri*3.4+aisle; let rackMax=1;
+    let aisle=ri>=Math.ceil(racks.length/2)?5:0;
+    let z=ri*3.2+aisle; let rackMax=1;
     codes.forEach((code,i)=>{ let p=parseKode(code,i); maxBay=Math.max(maxBay,p.bay); rackMax=Math.max(rackMax,p.bay);
-      items.push({code:code,rack:rackName,x:p.bay*1.05,y:p.tier*0.78,z:z+(p.pos-1)*0.9}); });
-    let frameMat=new THREE.MeshStandardMaterial({color:0xea580c,roughness:0.5});
-    for(let b=1;b<=rackMax+1;b++){ [0,0.9].forEach(dz=>{
-      let post=new THREE.Mesh(new THREE.BoxGeometry(0.09,3.6,0.09),frameMat);
-      post.position.set(b*1.05-0.5,1.8,z+dz); denah.scene.add(post); }); }
-    for(let t=1;t<=4;t++){ [0,0.9].forEach(dz=>{
-      let beam=new THREE.Mesh(new THREE.BoxGeometry(rackMax*1.05,0.09,0.09),frameMat);
-      beam.position.set(rackMax*0.55,t*0.78-0.36,z+dz); denah.scene.add(beam); }); }
+      items.push({code:code,rack:rackName,x:xBay(p.bay),y:p.tier*0.82,z:z+(p.pos-1)*0.92}); });
+    let frameMat=new THREE.MeshStandardMaterial({color:0xea580c,roughness:0.45});
+    for(let b=1;b<=rackMax+1;b++){ [0,0.92].forEach(dz=>{
+      let post=new THREE.Mesh(new THREE.BoxGeometry(0.1,3.9,0.1),frameMat);
+      post.position.set(xBay(b)-0.55,1.95,z+dz); post.castShadow=true; denah.scene.add(post); }); }
+    for(let seg=0;seg*10<rackMax;seg++){
+      let b1=seg*10+1, b2=Math.min(rackMax,(seg+1)*10);
+      let cx=(xBay(b1)+xBay(b2))/2, len=xBay(b2)-xBay(b1)+1.05;
+      for(let t=1;t<=4;t++){ [0,0.92].forEach(dz=>{
+        let beam=new THREE.Mesh(new THREE.BoxGeometry(len,0.1,0.1),frameMat);
+        beam.position.set(cx,t*0.82-0.38,z+dz); denah.scene.add(beam); }); }
+      if(b2<rackMax){
+        let bridge=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.12,1.0),new THREE.MeshStandardMaterial({color:0x94a3b8,roughness:0.6}));
+        bridge.position.set((xBay(b2)+xBay(b2+1))/2,3.55,z+0.46); denah.scene.add(bridge);
+      }
+    }
     let huruf=rackName.replace(/rack/i,'').trim()||rackName;
-    denah.scene.add(labelRack(huruf,2,4.4,z));
+    denah.scene.add(labelRack(huruf,2,4.7,z));
   });
-  let floor=new THREE.Mesh(new THREE.PlaneGeometry(maxBay*1.05+14,racks.length*3.4+18),new THREE.MeshStandardMaterial({color:0xcbd5e1}));
-  floor.rotation.x=-Math.PI/2; floor.position.set(maxBay*0.55,0,racks.length*1.7+2); denah.scene.add(floor);
-  let aisleZ=Math.ceil(racks.length/2)*3.4+3;
-  for(let x=2;x<maxBay;x+=2){ let strip=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.16),new THREE.MeshBasicMaterial({color:0xffffff}));
-    strip.rotation.x=-Math.PI/2; strip.position.set(x,0.02,aisleZ); denah.scene.add(strip); }
+  let xMax=xBay(maxBay)+2, zMax=racks.length*3.2+7;
+  let floor=new THREE.Mesh(new THREE.PlaneGeometry(xMax+8,zMax+6),new THREE.MeshStandardMaterial({color:0xe8eef5}));
+  floor.rotation.x=-Math.PI/2; floor.position.set(xMax/2,0,zMax/2-2); floor.receiveShadow=true; denah.scene.add(floor);
+  for(let b=10;b<maxBay;b+=10){
+    let strip=new THREE.Mesh(new THREE.PlaneGeometry(1.7,zMax),new THREE.MeshBasicMaterial({color:0xffffff}));
+    strip.rotation.x=-Math.PI/2; strip.position.set((xBay(b)+xBay(b+1))/2,0.02,zMax/2-2); denah.scene.add(strip);
+  }
   denah.codes=items;
-  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.92,0.6,0.8),new THREE.MeshStandardMaterial({roughness:0.55}),items.length);
+  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.96,0.66,0.84),new THREE.MeshStandardMaterial({roughness:0.5}),items.length);
+  denah.mesh.castShadow=true;
   let dummy=new THREE.Object3D(),terisi=0;
   items.forEach((it,i)=>{ dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix(); denah.mesh.setMatrixAt(i,dummy.matrix);
     let ada=!!isi[it.code]; if(ada) terisi++;
-    denah.mesh.setColorAt(i,new THREE.Color(ada?(i%3===0?0x1d4ed8:i%3===1?0x2563eb:0x3b82f6):0xf1f5f9)); });
+    denah.mesh.setColorAt(i,new THREE.Color(ada?(i%3===0?0x1d4ed8:i%3===1?0x2563eb:0x3b82f6):0xf8fafc)); });
   denah.scene.add(denah.mesh);
-  denah.target=new THREE.Vector3(maxBay*0.55,1.1,racks.length*1.7);
-  denah.radius=Math.max(30,maxBay*1.55);
+  denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-2);
+  denah.theta=0.75; denah.phi=1.02;
+  denah.radius=Math.max(26,xMax*0.95);
   let kosong=items.length-terisi, pct=items.length?Math.round(terisi/items.length*100):0;
   document.getElementById('legTerisi').innerText=terisi.toLocaleString('id-ID')+' slot';
   document.getElementById('legKosong').innerText=kosong.toLocaleString('id-ID')+' slot';
@@ -1455,7 +1469,7 @@ function gambarDenah(){
   panelDenah(area,rackPilih||'Semua Rack','',items.length,terisi,[]);
   renderDenah();
 }
-function panelDenah(area,rackName,code,kapasitas,terisi,isi){
+ function panelDenah(area,rackName,code,kapasitas,terisi,isi){
   let kosong=kapasitas-terisi, pct=kapasitas?Math.round(terisi/kapasitas*100):0;
   let huruf=rackName.replace(/rack/i,'').trim().charAt(0).toUpperCase()||'R';
   document.getElementById('denahDetail').innerHTML=
