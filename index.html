@@ -1440,7 +1440,6 @@ function gambarDenah(){
       }
     }
     let huruf=rackName.replace(/rack/i,'').trim()||rackName;
-    denah.scene.add(labelRack(huruf,xBay(rackMax)/2,5.2,z+0.23));
     for(let b=1;b<=rackMax;b++) denah.scene.add(labelRack(String(b).padStart(2,'0'),xBay(b),0.25,z-0.55));
   });
   let xMax=xBay(maxBay)+2, zMax=Math.ceil(racks.length/2)*5.4+1;
@@ -1457,13 +1456,16 @@ function gambarDenah(){
   denah.codes=items;
   denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.44,0.6,0.82),new THREE.MeshStandardMaterial({roughness:0.5}),items.length);
   denah.mesh.castShadow=false;
+   denah.edge=new THREE.InstancedMesh(new THREE.BoxGeometry(0.445,0.605,0.825),new THREE.MeshBasicMaterial({color:0x334155,wireframe:true,transparent:true,opacity:0.35}),items.length);
  let dummy=new THREE.Object3D(),terisi=0;
   items.forEach((it,i)=>{ dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix(); denah.mesh.setMatrixAt(i,dummy.matrix);
+                              denah.edge.setMatrixAt(i,dummy.matrix);
             let ada=!!isi[it.code]; if(ada) terisi++;
     denah.mesh.setColorAt(i,new THREE.Color(ada?(i%3===0?0xb45309:i%3===1?0xd97706:0x92400e):0xf1f5f9));
                               if(ada) denah.scene.add(labelRack(it.code,it.x,it.y,it.z-0.48));
   });
   denah.scene.add(denah.mesh);
+   denah.scene.add(denah.edge);
   denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
   denah.theta=0.65; denah.phi=0.98;
   denah.radius=Math.max(34,xMax*1.25);
