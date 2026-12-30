@@ -363,6 +363,7 @@
     <p id="uploadInfo" style="font-size:13px;color:#666;margin:8px 0"></p>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="uploadMode" value="tambah" checked style="width:auto"> Tambah QTY (kayak STOCK IN)</label>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="uploadMode" value="timpa" style="width:auto"> Timpa QTY (samain kayak di file)</label>
+   <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="uploadMode" value="keluar" style="width:auto"> Keluarkan QTY (STOCK OUT massal)</label>
     <div style="overflow:auto;max-height:300px;margin-top:12px">
       <table style="min-width:0">
         <thead><tr><th>AREA</th><th>KODE RAK</th><th>ITEM CODE</th><th>MODEL</th><th>QTY</th></tr></thead>
@@ -1237,6 +1238,11 @@ async function doStock(jenis){
     showToast('Lengkapi dulu KODE RAK, ITEM CODE, dan QTY!','error');
     return;
   }
+  if(qty<=0){
+    showError('QTY harus lebih dari 0');
+    showToast('QTY harus lebih dari 0','error');
+    return;
+  }
   if(!ITEM_MASTER[item]){
     showToast('Stock Not Found - '+item+' tidak ada di Master','error');
     showError('ITEM CODE '+item+' tidak ada di Master! Tambah dulu di Master.');
@@ -1244,18 +1250,29 @@ async function doStock(jenis){
   }
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
-    await supaPost('stock_transaksi',{item_code:item,code_rack:rak,jenis:jenis,qty:qty,model:model});
     let found=RACKS_DB.find(r=>(r.code_rack||'').toUpperCase()===rak);
     let rackName=found?found.rack_name:document.getElementById('inRack').value;
     let rackArea=found?(titleArea(found.area_group)||document.getElementById('inArea').value):document.getElementById('inArea').value;
     let adaArr=await supaGet('stock','select=*&item_code=eq.'+encodeURIComponent(item)+'&code_rack=eq.'+encodeURIComponent(rak));
     let ada=adaArr[0];
-    if(ada){
-      let newQty=jenis==='IN'?Number(ada.qty)+qty:Math.max(0,Number(ada.qty)-qty);
-      await supaPatch('stock','id=eq.'+ada.id,{qty:newQty,model:model,area:rackArea,rack:rackName,category:rackArea});
-    }else{
-      await supaPost('stock',{area:rackArea,rack:rackName,code_rack:rak,item_code:item,item_desc:document.getElementById('inDesc').value,uom:document.getElementById('inUom').value||'PCE',qty:jenis==='IN'?qty:0,category:rackArea,model:model});
+    let stokAda=ada?Number(ada.qty):0;
+    if(jenis==='OUT'&&qty>stokAda){
+      document.getElementById('msg').innerText='';
+      showError('Stok '+item+' di '+rak+' cuma '+stokAda+', nggak bisa keluar '+qty);
+      showToast('Stok nggak cukup, sisa '+stokAda,'error');
+      return;
     }
+    if(ada){
+      let newQty=jenis==='IN'?stokAda+qty:stokAda-qty;
+      if(newQty<=0){
+        await supaDelete('stock','id=eq.'+ada.id);
+      }else{
+        await supaPatch('stock','id=eq.'+ada.id,{qty:newQty,model:model,area:rackArea,rack:rackName,category:rackArea});
+      }
+    }else{
+      await supaPost('stock',{area:rackArea,rack:rackName,code_rack:rak,item_code:item,item_desc:document.getElementById('inDesc').value,uom:document.getElementById('inUom').value||'PCE',qty:qty,category:rackArea,model:model});
+    }
+    await supaPost('stock_transaksi',{item_code:item,code_rack:rak,jenis:jenis,qty:qty,model:model});
     document.getElementById('msg').innerText=`Berhasil ${jenis} ${qty} ${item} ke ${rak} (${rackName}) - Model: ${model} - tersimpan di Supabase`;
     document.getElementById('msg').style.color='#166534';
     showToast('Berhasil! Stock '+jenis+' '+qty+' '+item+' tersimpan','success');
@@ -1315,6 +1332,23 @@ async function importMapping(){
   let stokAll=await supaGet('stock','select=*');
   let stokMap={};
   stokAll.forEach(s=>{ stokMap[s.item_code+'|'+s.code_rack]=s; });
+   if(mode==='keluar'){
+    let gabung={};
+    UPLOAD_ROWS.forEach(r=>{let k=r.item+'|'+r.code;gabung[k]=(gabung[k]||0)+r.qty;});
+    let masalah=Object.keys(gabung).filter(k=>{
+      let ada=stokMap[k];
+      return gabung[k]>(ada?Number(ada.qty):0);
+    }).map(k=>{
+      let p=k.split('|'), ada=stokMap[k];
+      return p[0]+' di '+p[1]+': mau keluar '+gabung[k]+', stok cuma '+(ada?ada.qty:0);
+    });
+    if(masalah.length){
+      btn.disabled=false;
+      msgEl.style.color='#991b1b';
+      msgEl.innerHTML='Dibatalkan, nggak ada yang dikeluarkan:<br>'+masalah.join('<br>');
+      return;
+    }
+  }
   let sukses=0,gagal=0;
   for(let i=0;i<UPLOAD_ROWS.length;i++){
     let r=UPLOAD_ROWS[i];
@@ -1329,13 +1363,16 @@ async function importMapping(){
       let key=r.item+'|'+r.code;
       let ada=stokMap[key];
       let qtyLama=ada?Number(ada.qty):0;
-      let qtyBaru=mode==='timpa'?r.qty:qtyLama+r.qty;
-      let selisih=qtyBaru-qtyLama;
-      if(ada){
+      let qtyBaru=mode==='timpa'?r.qty:mode==='keluar'?qtyLama-r.qty:qtyLama+r.qty;
+     let selisih=qtyBaru-qtyLama;
+      if(ada&&qtyBaru<=0){
+        await supaDelete('stock','id=eq.'+ada.id);
+        delete stokMap[key];
+      }else if(ada){
         await supaPatch('stock','id=eq.'+ada.id,{qty:qtyBaru,area:r.area,rack:r.rack||ada.rack,category:r.area,model:model,item_desc:desc,uom:r.uom});
         ada.qty=qtyBaru;
       }else{
-        let baru=await supaPost('stock',{area:r.area,rack:r.rack,code_rack:r.code,item_code:r.item,item_desc:desc,uom:r.uom,qty:qtyBaru,category:r.area,model:model});
+       let baru=await supaPost('stock',{area:r.area,rack:r.rack,code_rack:r.code,item_code:r.item,item_desc:desc,uom:r.uom,qty:qtyBaru,category:r.area,model:model});
         stokMap[key]=baru[0];
       }
       if(selisih!==0){
@@ -1418,6 +1455,19 @@ if(j) return {bay:+j[1],tier:+j[3],pos:+j[4],jembatan:true};
   g.fillText(code,128,50);
   let m=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
   m.position.set(x,y,z); m.rotation.y=Math.PI; return m;
+}
+ function labelRackBesar(huruf){
+  let c=document.createElement('canvas'); c.width=c.height=256;
+  let g=c.getContext('2d');
+  g.fillStyle='#2563eb';
+  g.beginPath(); g.arc(128,128,110,0,Math.PI*2); g.fill();
+  g.lineWidth=10; g.strokeStyle='#ffffff'; g.stroke();
+  g.fillStyle='#ffffff'; g.font='900 150px Arial';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(huruf,128,136);
+  let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  sp.scale.set(2.4,2.4,1);
+  return sp;
 }
 function gambarDenah(){
   if(typeof THREE==='undefined'){ document.getElementById('denahDetail').innerText='Library 3D gagal loading, cek internet.'; return; }
@@ -1534,6 +1584,11 @@ if(b2<rackMax){
       }
     }
     let huruf=rackName.replace(/rack/i,'').trim()||rackName;
+       if(document.getElementById('denahArea').value==='Finish Good'){
+      let lab=labelRackBesar(huruf.charAt(0).toUpperCase());
+      lab.position.set(xBay(Math.max(1,Math.round(rackMax/2))),5.6,z+0.23);
+      denah.scene.add(lab);
+    }
     for(let b=1;b<=rackMax;b++) denah.scene.add(labelRack(String(b).padStart(2,'0'),xBay(b),0.25,z-0.55));
     for(let t=1;t<=5;t++){
       for(let s=1;s<=rackMax;s+=10){
@@ -1712,8 +1767,8 @@ let d=DATA.find(x=>String(x.id)===String(id));
   if(!qty||qty<=0||qty>d.qty){ alert('Qty tidak valid'); return; }
   if(!cekIsiRack(tujuan,d.item,qty,d.uom)) return;
   try{
-    let sama=DATA.find(x=>x.code.toUpperCase()===tujuan&&x.item===d.item);
-    if(sama){
+let sama=DATA.find(x=>String(x.id)!==String(d.id)&&(x.code||'').toUpperCase()===tujuan&&x.item===d.item);
+   if(sama){
       await supaPatch('stock','id=eq.'+sama.id,{qty:Number(sama.qty)+qty});
       await supaPatch('stock','id=eq.'+d.id,{qty:Number(d.qty)-qty});
     }else if(qty===Number(d.qty)){
@@ -1723,8 +1778,9 @@ let d=DATA.find(x=>String(x.id)===String(id));
       await supaPost('stock',{area:rakTujuan.area_group,rack:rakTujuan.rack_name,code_rack:tujuan,item_code:d.item,item_desc:d.desc,uom:d.uom,qty:qty,category:d.cat,model:d.model});
     }
     alert(d.item+' '+qty+' '+d.uom+' pindah '+d.code+' ke '+tujuan);
-    await loadFromSupabase();
-    gambarDenah(denah.area,denah.racks,denah.rows);
+await loadFromSupabase();
+document.getElementById('denahCard').style.display='block';
+gambarDenah();
   }catch(err){ alert('Gagal pindah: '+err.message); }
 }
  ketikHero(document.getElementById('heroSub').innerText);
