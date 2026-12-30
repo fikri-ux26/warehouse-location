@@ -1600,8 +1600,7 @@ function gambarDenah(){
     '<span style="color:#64748b">Terisi</span><b style="color:#2563eb">'+terisi.toLocaleString('id-ID')+' slot</b>'+
     '<span style="color:#64748b">Kosong</span><b>'+kosong.toLocaleString('id-ID')+' slot</b></div>'+
     '<div style="font-weight:900;color:#0f2040;margin:16px 0 8px">Isi Rak'+(code?' ('+code+')':'')+'</div>'+
-    (isi.length?isi.map(d=>'<div style="display:flex;gap:10px;align-items:center;border:1.5px solid #eef2f7;border-radius:12px;padding:10px;margin-bottom:8px"><div style="width:34px;height:34px;border-radius:9px;background:#dbeafe;display:flex;align-items:center;justify-content:center">📦</div><div style="flex:1;min-width:0"><b>'+d.item+'</b><div style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.desc+'</div></div><span style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:4px 8px;border-radius:8px">'+d.qty+' '+d.uom+'</span><button onclick="pindahLokasi('+d.id+')" style="flex:none;white-space:nowrap;padding:4px 10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Pindah</button>'</span></div>').join('')
-    :'<div style="font-size:12px;color:#94a3b8">'+(code?'Slot Kosong, belum ada stoknya.':'Klik salah satu slot rak di denah, isinya muncul di sini.')+'</div>')+
+    (isi.length?isi.map(d=>'<div style="display:flex;gap:10px;align-items:center;border:1.5px solid #eef2f7;border-radius:12px;padding:10px;margin-bottom:8px"><div style="width:34px;height:34px;border-radius:9px;background:#dbeafe;display:flex;align-items:center;justify-content:center">📦</div><div style="flex:1;min-width:0"><b>'+d.item+'</b><div style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.desc+'</div></div><span style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:4px 8px;border-radius:8px">'+d.qty+' '+d.uom+'</span><button onclick="pindahLokasi('+d.id+')" style="flex:none;white-space:nowrap;padding:4px 10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Pindah</button></div>').join('')
     '<button onclick="document.getElementById(\'inKodeRak\').focus()" style="width:100%;margin-top:12px;background:#2563eb;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;cursor:pointer">Lihat Detail Stok</button>';
 }
 function renderDenah(){
@@ -1655,9 +1654,9 @@ function pasangKontrolDenah(){
     }
    drag={x:e.clientX,y:e.clientY}; renderDenah();
   });
-  el.addEventListener('pointerup',e=>{ drag=null; if(moved) klikDenah(e); });
- cv.addEventListener('wheel',e=>{
-    e.preventDefault();
+el.addEventListener('pointerup',e=>{ drag=null; if(moved<5) klikDenah(e); });
+ el.addEventListener('wheel',e=>{
+ e.preventDefault();
     if(denah.mode!=='jalan'){ denah.radius=Math.max(6,Math.min(160,denah.radius+e.deltaY*0.05)); }
     else{
       let arah=new THREE.Vector3(); denah.camera.getWorldDirection(arah);
