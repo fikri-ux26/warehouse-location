@@ -1400,6 +1400,25 @@ function parseKode(code,idx){
   let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
   sp.position.set(x,y,z); sp.scale.set(text.length>4?1.1:text.length>2?6:1.6,text.length>4?0.28:text.length>2?1.5:0.4,1); return sp;
  }
+ function teksturKotak(area){
+  let c=document.createElement('canvas'); c.width=c.height=128;
+  let g=c.getContext('2d');
+  let container=!/material|finish/i.test(area||'');
+  g.fillStyle=container?'#ffffff':'#ffffff'; g.fillRect(0,0,128,128);
+  g.strokeStyle=container?'rgba(30,41,59,0.55)':'rgba(120,72,20,0.35)'; g.lineWidth=container?5:2;
+  if(container){ for(let x=8;x<128;x+=16){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,128); g.stroke(); } }
+  else { g.strokeRect(4,4,120,120); g.beginPath(); g.moveTo(64,0); g.lineTo(64,128); g.stroke(); }
+  let t=new THREE.CanvasTexture(c); return t;
+}
+ function stikerKode(code,x,y,z){
+  let c=document.createElement('canvas'); c.width=256; c.height=96;
+  let g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,0.85)'; g.fillRect(28,18,200,60);
+  g.fillStyle='#1e293b'; g.font='bold 44px Arial'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(code,128,50);
+  let m=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+  m.position.set(x,y,z); m.rotation.y=Math.PI; return m;
+}
 function gambarDenah(){
   if(typeof THREE==='undefined'){ document.getElementById('denahDetail').innerText='Library 3D gagal loading, cek internet.'; return; }
   let area=document.getElementById('denahArea').value;
@@ -1441,6 +1460,11 @@ function gambarDenah(){
     }
     let huruf=rackName.replace(/rack/i,'').trim()||rackName;
     for(let b=1;b<=rackMax;b++) denah.scene.add(labelRack(String(b).padStart(2,'0'),xBay(b),0.25,z-0.55));
+       for(let t=1;t<=5;t++){
+      let beam=new THREE.Mesh(new THREE.BoxGeometry(xBay(rackMax)+0.6,0.13,0.09),new THREE.MeshStandardMaterial({color:0xd63c2a,roughness:0.4}));
+      beam.position.set(xBay(rackMax)/2,t*0.82-0.37,z-0.22); denah.scene.add(beam);
+      let beam2=beam.clone(); beam2.position.z=z+0.68; denah.scene.add(beam2);
+    }
   });
   let xMax=xBay(maxBay)+2, zMax=Math.ceil(racks.length/2)*5.4+1;
   let floor=new THREE.Mesh(new THREE.PlaneGeometry(xMax+10,zMax+8),new THREE.MeshStandardMaterial({color:0xe8eef5}));
@@ -1454,16 +1478,16 @@ function gambarDenah(){
     strip.rotation.x=-Math.PI/2; strip.position.set(xMax/2,0.02,pair*5.4-2.2); denah.scene.add(strip);
   }
   denah.codes=items;
-  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.44,0.6,0.82),new THREE.MeshStandardMaterial({roughness:0.5}),items.length);
-  denah.mesh.castShadow=false;
+  denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.44,0.6,0.82),new THREE.MeshBasicMaterial({map:teksturKotak(area)}),items.length);
+ denah.mesh.castShadow=false;
    denah.edge=new THREE.InstancedMesh(new THREE.BoxGeometry(0.445,0.605,0.825),new THREE.MeshBasicMaterial({color:0x334155,wireframe:true,transparent:true,opacity:0.35}),items.length);
  let dummy=new THREE.Object3D(),terisi=0;
   items.forEach((it,i)=>{ dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix(); denah.mesh.setMatrixAt(i,dummy.matrix);
                               denah.edge.setMatrixAt(i,dummy.matrix);
             let ada=!!isi[it.code]; if(ada) terisi++;
-    denah.mesh.setColorAt(i,new THREE.Color(ada?(i%3===0?0xb45309:i%3===1?0xd97706:0x92400e):0xf1f5f9));
-                              if(ada) denah.scene.add(labelRack(it.code,it.x,it.y,it.z-0.48));
-  });
+    denah.mesh.setColorAt(i,new THREE.Color(ada?(/material|finish/i.test(area||'')?0xc98a4b:0x3b82c4):0xe2e8f0));
+    if(ada) denah.scene.add(stikerKode(it.code,it.x,it.y,it.z-0.415));
+                        });
   denah.scene.add(denah.mesh);
    denah.scene.add(denah.edge);
   denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
