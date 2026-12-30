@@ -1413,8 +1413,8 @@ function parseKode(code,idx){
  function stikerKode(code,x,y,z){
   let c=document.createElement('canvas'); c.width=256; c.height=96;
   let g=c.getContext('2d');
-  g.fillStyle='rgba(255,255,255,0.85)'; g.fillRect(28,18,200,60);
-  g.fillStyle='#1e293b'; g.font='bold 44px Arial'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle='rgba(255,255,255,0.9)'; g.fillRect(4,18,248,60);
+  g.fillStyle='#1e293b'; g.font='bold '+(code.length>6?30:44)+'px Arial'; g.textAlign='center'; g.textBaseline='middle';
   g.fillText(code,128,50);
   let m=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
   m.position.set(x,y,z); m.rotation.y=Math.PI; return m;
@@ -1639,9 +1639,13 @@ function pasangKontrolDenah(){
   let it=denah.codes[hit.instanceId];
   let area=document.getElementById('denahArea').value;
   let codesRack=denah.codes.filter(c=>c.rack===it.rack);
-  let terisi=codesRack.filter(c=>DATA.some(d=>(d.code||'').toUpperCase()===c.code&&Number(d.qty)>0)).length;
-  let isi=DATA.filter(d=>(d.code||'').toUpperCase()===it.code.toUpperCase()&&Number(d.qty)>0);
-  panelDenah(area,it.rack,it.code,codesRack.length,terisi,isi);
+  let terisi=codesRack.filter(c=>DATA.some(d=>(d.code||'').toUpperCase()===c.code.toUpperCase()&&Number(d.qty)>0)).length;
+  let norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  let noCt=(it.code.match(/\d+/)||[])[0];
+  let kodeCt=noCt?'CT'+String(noCt).padStart(4,'0'):'';
+  let isi=DATA.filter(d=>Number(d.qty)>0&&(norm(d.code)===norm(it.code)||norm(d.code)===kodeCt||norm(d.rack).startsWith(norm(it.code))));
+  if(/^Container/i.test(it.code)) panelDenah(area,it.code,'',1,isi.length?1:0,isi);
+  else panelDenah(area,it.rack,it.code,codesRack.length,terisi,isi);
   document.getElementById('inKodeRak').value=it.code;
 }
  ketikHero(document.getElementById('heroSub').innerText);
