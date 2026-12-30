@@ -1435,7 +1435,7 @@ function gambarDenah(){
   denah.camera=new THREE.PerspectiveCamera(42,wrap.clientWidth/540,0.1,600);
   denah.scene.add(new THREE.AmbientLight(0xffffff,0.95));
   let sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(35,55,25); sun.castShadow=true; denah.scene.add(sun);
-  if(!/material|finish/i.test(area||'')||/container/i.test(area+' '+racks.join(' '))){
+  if(/container/i.test(area+' '+racks.join(' '))){
    let warna=[0x2563eb,0xdc2626,0x16a34a,0xea580c,0x64748b,0x0891b2,0x9333ea,0xca8a04,0x475569];
     let dummy=new THREE.Object3D();
     denah.codes=[];
@@ -1464,6 +1464,39 @@ function gambarDenah(){
     document.getElementById('statRack').innerText=9;
     document.getElementById('statRackSub').innerText=area;
     panelDenah(area,'Container','',9,0,[]);
+    renderDenah();
+    return;
+  }
+   if(!/material|finish/i.test(area||'')){
+    let kodeRuang=((rows[0]&&rows[0].code_rack)||'ASM-0001').toUpperCase();
+    let dummy=new THREE.Object3D();
+    denah.codes=[{code:kodeRuang,codes:[kodeRuang],rack:area,x:8,y:2.5,z:0}];
+    let floor=new THREE.Mesh(new THREE.PlaneGeometry(34,22),new THREE.MeshStandardMaterial({color:0xe8eef5}));
+    floor.rotation.x=-Math.PI/2; floor.position.set(8,0,0); floor.receiveShadow=true; denah.scene.add(floor);
+    let dinding=new THREE.MeshStandardMaterial({color:0xf1f5f9,roughness:0.8,side:THREE.DoubleSide});
+    let belakang=new THREE.Mesh(new THREE.BoxGeometry(16,5,0.2),dinding);
+    belakang.position.set(8,2.5,-4); denah.scene.add(belakang);
+    let kiri=new THREE.Mesh(new THREE.BoxGeometry(0.2,5,8),dinding);
+    kiri.position.set(0,2.5,0); denah.scene.add(kiri);
+    let kanan=new THREE.Mesh(new THREE.BoxGeometry(0.2,5,8),dinding);
+    kanan.position.set(16,2.5,0); denah.scene.add(kanan);
+    let atap=new THREE.Mesh(new THREE.BoxGeometry(16.4,0.2,8.4),new THREE.MeshStandardMaterial({color:0x2563eb,roughness:0.6}));
+    atap.position.set(8,5.1,0); denah.scene.add(atap);
+    for(let i=0;i<5;i++) for(let j=0;j<3;j++) for(let t=0;t<2;t++){
+      let kardus=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.1,1.6),new THREE.MeshBasicMaterial({map:teksturKotak('material'),color:0xc98a4b}));
+      kardus.position.set(2.2+i*2.6,0.55+t*1.15,-2.4+j*2.2); denah.scene.add(kardus);
+    }
+    let papan=stikerKode(area.toUpperCase()+' '+kodeRuang,8,4.2,4.05);
+    papan.rotation.y=0; papan.scale.set(10,10,1); denah.scene.add(papan);
+    denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(16,5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0.04,color:0x2563eb}),1);
+    dummy.position.set(8,2.5,0); dummy.updateMatrix(); denah.mesh.setMatrixAt(0,dummy.matrix);
+    denah.scene.add(denah.mesh);
+    denah.target=new THREE.Vector3(8,2,0);
+    denah.theta=-0.55; denah.phi=1.1; denah.radius=26;
+    document.getElementById('denahInfo').innerText='1 Ruangan '+kodeRuang;
+    document.getElementById('statRack').innerText=1;
+    document.getElementById('statRackSub').innerText=area;
+    panelDenah(area,area,kodeRuang,1,0,[]);
     renderDenah();
     return;
   }
