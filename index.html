@@ -1136,6 +1136,10 @@ function renderProgress(){
     return `<div class="hd-card" style="padding:16px 10px;border:none;box-shadow:none" onclick="popCard(this)">${donutHD(pi,96,c.color)}<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px"><span style="width:7px;height:7px;border-radius:50%;background:${c.color};display:inline-block"></span><span style="font-size:12px;font-weight:700;color:#0f172a">${c.name}</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`;
   }).join('');
  gambarPie3D(cats.map(c=>({name:c.name,color:c.color,qty:DATA.filter(d=>d.cat===c.name).reduce((a,d)=>a+Number(d.qty||0),0)})));
+ let totModel=DATA.reduce((a,d)=>a+Number(d.qty||0),0)||1;
+let modelData=MODELS.map(m=>({name:m,color:modelColor(m)[0],qty:DATA.filter(d=>baseModel(d.model)===m).reduce((a,d)=>a+Number(d.qty||0),0)})).filter(d=>d.qty>0).sort((a,b)=>b.qty-a.qty);
+document.getElementById('modelCircles').innerHTML=modelData.map(d=>{let p=Math.round(d.qty/totModel*100);return `<div class="hd-card" style="padding:16px 10px;border:none;box-shadow:none" onclick="popCard(this)">${donutHD(p,96,d.color)}<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-weight:800;color:#0f2040"><span style="width:9px;height:9px;border-radius:50%;background:${d.color};display:inline-block"></span>${d.name}</div><div style="font-size:11px;color:#94a3b8">${d.qty.toLocaleString('id-ID')} pcs</div></div>`;}).join('');
+gambarPie3D(modelData);
 }
  let pie3d={};
 function gambarPie3D(data){
