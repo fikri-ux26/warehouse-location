@@ -1248,6 +1248,13 @@ async function doStock(jenis){
     showError('ITEM CODE '+item+' tidak ada di Master! Tambah dulu di Master.');
     return;
   }
+   if(jenis==='IN'){
+    let isiLain=DATA.filter(x=>(x.code||'').toUpperCase()===rak&&x.item!==item&&Number(x.qty)>0);
+    if(isiLain.length){
+      let daftar=isiLain.map(x=>'- '+x.item+' '+x.desc+' : '+x.qty+' '+x.uom).join('\n');
+      if(!confirm(rak+' sudah ada isinya:\n'+daftar+'\n\nTetap isi '+item+' '+qty+' ke situ?')) return;
+    }
+  }
   document.getElementById('msg').innerText='Menyimpan ke Supabase...';
   try{
     let found=RACKS_DB.find(r=>(r.code_rack||'').toUpperCase()===rak);
