@@ -275,9 +275,22 @@
       <div id="denahWrap" style="height:540px;background:linear-gradient(#bfdbfe,#e2e8f0);border-radius:16px;overflow:hidden;cursor:grab;touch-action:none"></div>
       <div style="position:absolute;left:12px;bottom:12px;background:#fff;border-radius:12px;padding:10px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.15)">
         <b>Keterangan</b><br>
-        <span style="display:inline-block;width:11px;height:11px;background:#2563eb;border-radius:3px"></span> Rak Terisi <b id="legTerisi" style="float:right;margin-left:24px">0 slot</b><br>
-        <span style="display:inline-block;width:11px;height:11px;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:3px"></span> Rak Kosong <b id="legKosong" style="float:right;margin-left:24px">0 slot</b><br>
+        Slot Terisi <b id="legTerisi" style="float:right;margin-left:24px">0 slot</b><br>
+        Slot Kosong <b id="legKosong" style="float:right;margin-left:24px">0 slot</b><br>
         <span id="denahInfo" style="color:#64748b"></span>
+        <div style="border-top:1px solid #e2e8f0;margin:8px 0 6px;padding-top:6px"><b>Warna Model</b></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px">
+          <span><i style="display:inline-block;width:11px;height:11px;background:#7c3aed;border-radius:3px"></i> QVC</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#2563eb;border-radius:3px"></i> LOWES</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#ea580c;border-radius:3px"></i> AT HOME</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#1e40af;border-radius:3px"></i> SAM'S</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#dc2626;border-radius:3px"></i> HSN</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#db2777;border-radius:3px"></i> BJ'S</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#facc15;border:1px solid #eab308;border-radius:3px"></i> WALMART</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#9ca3af;border-radius:3px"></i> UNKNOWN</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#fff;border:1px solid #cbd5e1;border-radius:3px"></i> Kosong</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:linear-gradient(90deg,#7c3aed 50%,#facc15 50%);border-radius:3px"></i> Campur</span>
+        </div>
       </div>
       <div style="position:absolute;right:12px;bottom:12px;background:#fff;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.15)">Drag buat memutar 360&deg; &bull; Scroll untuk zoom &bull; Klik rack untuk detail</div>
     </div>
@@ -330,8 +343,10 @@
       <span style="font-size:12px;color:#64748b;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px">Semua Kategori</span>
     </div>
     <div id="catCircles" class="infog-cats" style="margin-top:14px"></div>
-   <div style="font-weight:900;color:#0f2040;margin:18px 0 8px">📊 Pie 3D Per Kategori</div>
-<div id="pie3dWrap" style="height:380px;background:linear-gradient(180deg,#eff6ff,#ffffff);border-radius:16px;overflow:hidden;cursor:grab"></div>
+<div style="margin-top:22px"><h3 style="font-size:16px">Progress Per Model</h3><p style="font-size:12px;color:#94a3b8;margin-top:2px">Persentase stok per model, dari total qty</p></div>
+<div id="modelCircles" class="infog-cats" style="margin-top:14px"></div>
+<div style="font-weight:900;color:#0f2040;margin:18px 0 8px">📊 Pie 3D Per Model</div>
+   <div id="pie3dWrap" style="height:380px;background:linear-gradient(180deg,#eff6ff,#ffffff);border-radius:16px;overflow:hidden;cursor:grab"></div>
   </div>
   <div class="card" id="modelCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter. Di dalamnya udah kepisah per KODE MODEL (SL# / MD# / SD#).</p>
@@ -1643,10 +1658,11 @@ let xBay=b=>b*1.05+Math.floor((b-1)/10)*1.8+offsetX;
     let codes=[...new Set(rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()))].sort();
        let hurufRack=rackName.replace(/rack/i,'').trim().charAt(0).toUpperCase();
     let OFFSET={A:22,H:11,I:9,J:9,K:9,L:9,M:9,N:19,O:19,P:20};
-    let ob=OFFSET[hurufRack]||0;
+    let finishGood=document.getElementById('denahArea').value==='Finish Good';
+    let ob=finishGood?(OFFSET[hurufRack]||0):0;
     offsetX=ob?ob*1.05+Math.floor(ob/10)*1.8:0;
-    let z=ri===0?0:Math.floor((ri+1)/2)*5.4+((ri+1)%2)*1.15;
-    let rackMax=1;
+    let z=finishGood?(ri===0?0:Math.floor((ri+1)/2)*5.4+((ri+1)%2)*1.15):Math.floor(ri/2)*5.4+(ri%2)*1.15;
+   let rackMax=1;
     codes.forEach((code,i)=>{ let p=parseKode(code,i); maxBay=Math.max(maxBay,Math.ceil(p.bay)); rackMax=Math.max(rackMax,Math.ceil(p.bay));
 items.push({code:code,codes:[code],rack:rackName,x:(p.jembatan?(xBay(p.bay)+xBay(p.bay+1))/2:xBay(p.bay))+(p.pos===1?-0.26:0.26),y:p.tier*0.82,z:z+0.23});
                                   });
@@ -1693,7 +1709,7 @@ let e=Math.min(s+9,rackMax);
   });
   offsetX=0;
   let xMax=xBay(maxBay)+2, zMax=Math.ceil(racks.length/2)*5.4+1;
- let floor=new THREE.Mesh(new THREE.PlaneGeometry(xMax+10,zMax+8),new THREE.MeshStandardMaterial({color:0xe8eef5}));
+  let floor=new THREE.Mesh(new THREE.PlaneGeometry(xMax+2,zMax+2),new THREE.MeshStandardMaterial({color:0xe8eef5})); 
   floor.rotation.x=-Math.PI/2; floor.position.set(xMax/2,0,zMax/2-1); floor.receiveShadow=true; denah.scene.add(floor);
 for(let b=10;b<maxBay;b+=10){
  let strip=new THREE.Mesh(new THREE.PlaneGeometry(1.7,zMax+4),new THREE.MeshBasicMaterial({color:0xffffff}));
@@ -1726,8 +1742,8 @@ for(let b=10;b<maxBay;b+=10){
    denah.scene.add(denah.edge);
   denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
   denah.theta=0.65; denah.phi=0.98;
-  denah.radius=Math.max(34,xMax*1.25);
-  let kosong=items.length-terisi, pct=items.length?Math.round(terisi/items.length*100):0;
+  denah.radius=Math.max(20,Math.max(xMax,zMax)*0.92);
+ let kosong=items.length-terisi, pct=items.length?Math.round(terisi/items.length*100):0;
   document.getElementById('legTerisi').innerText=terisi.toLocaleString('id-ID')+' slot';
  document.getElementById('legTerisi').innerText=terisi.toLocaleString('id-ID')+' slot';
   document.getElementById('legKosong').innerText=kosong.toLocaleString('id-ID')+' slot';
