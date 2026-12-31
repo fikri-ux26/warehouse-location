@@ -155,15 +155,6 @@
     .infog-cats{grid-template-columns:1fr 1fr}
     .rak-box{margin-left:0;width:100%}
   }
-#inModel{font-weight:800;border:2px solid #94a3b8}
-#inModel option:nth-child(1){background:#7c3aed;color:#fff;font-weight:700}
-#inModel option:nth-child(2){background:#2563eb;color:#fff;font-weight:700}
-#inModel option:nth-child(3){background:#ea580c;color:#fff;font-weight:700}
-#inModel option:nth-child(4){background:#0f2a5c;color:#fff;font-weight:700}
-#inModel option:nth-child(5){background:#dc2626;color:#fff;font-weight:700}
-#inModel option:nth-child(6){background:#db2777;color:#fff;font-weight:700}
-#inModel option:nth-child(7){background:#facc15;color:#1e3a8a;font-weight:700}
-#inModel option:nth-child(8){background:#e5e7eb;color:#374151;font-weight:700}
 </style>
 </head>
 <body>
@@ -220,7 +211,7 @@
       <div><label>ITEM CODE</label><input id="inItemCode" placeholder="Ketik: RAW-000308" oninput="autoFill(this.value)"></div>
       <div><label>ITEM DESCRIPTION</label><input id="inDesc" placeholder="Auto dari Supabase" readonly></div>
       <div><label>UOM</label><input id="inUom" placeholder="PCE"></div>
-      <div><label>MODEL</label><select id="inModel" onchange="onModelChange();warnaModel()"><option>QVC</option><option>LOWES</option><option>AT HOME</option><option>SAM'S</option><option>HSN</option><option>BJ'S</option><option selected>WALMART</option><option>UNKNOWN</option></select></div>
+      <div><label>MODEL</label><select id="inModel" onchange="onModelChange()"><option>QVC</option><option>LOWES</option><option>AT HOME</option><option>SAM'S</option><option>HSN</option><option>BJ'S</option><option selected>WALMART</option><option>UNKNOWN</option></select></div>
       <div><label>KODE MODEL - SL# / MD# / SD#</label><select id="inModelCode"></select></div>
       <div><label>QTY</label><input id="inQty" type="number" placeholder="0" style="font-weight:800"></div>
     </div>
@@ -339,6 +330,8 @@
       <span style="font-size:12px;color:#64748b;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px">Semua Kategori</span>
     </div>
     <div id="catCircles" class="infog-cats" style="margin-top:14px"></div>
+   <div style="font-weight:900;color:#0f2040;margin:18px 0 8px">📊 Pie 3D Per Kategori</div>
+<div id="pie3dWrap" style="height:380px;background:linear-gradient(180deg,#eff6ff,#ffffff);border-radius:16px;overflow:hidden;cursor:grab"></div>
   </div>
   <div class="card" id="modelCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter. Di dalamnya udah kepisah per KODE MODEL (SL# / MD# / SD#).</p>
@@ -1127,6 +1120,58 @@ function renderProgress(){
     let pi=Math.round(q/tot*100);
     return `<div class="hd-card" style="padding:16px 10px;border:none;box-shadow:none" onclick="popCard(this)">${donutHD(pi,96,c.color)}<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px"><span style="width:7px;height:7px;border-radius:50%;background:${c.color};display:inline-block"></span><span style="font-size:12px;font-weight:700;color:#0f172a">${c.name}</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px">${rows.length} item • ${q.toLocaleString('id-ID')} PCE</div></div>`;
   }).join('');
+ gambarPie3D(cats.map(c=>({name:c.name,color:c.color,qty:DATA.filter(d=>d.cat===c.name).reduce((a,d)=>a+Number(d.qty||0),0)})));
+}
+ let pie3d={};
+function gambarPie3D(data){
+  let wrap=document.getElementById('pie3dWrap');
+  if(!wrap||typeof THREE==='undefined') return;
+  let total=data.reduce((a,d)=>a+d.qty,0);
+  if(!pie3d.renderer){
+    pie3d.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    wrap.appendChild(pie3d.renderer.domElement);
+    let drag=null;
+    wrap.addEventListener('pointerdown',e=>{drag={x:e.clientX};});
+    window.addEventListener('pointermove',e=>{ if(drag&&pie3d.group){ pie3d.group.rotation.y+=(e.clientX-drag.x)*0.01; drag={x:e.clientX}; } });
+    window.addEventListener('pointerup',()=>drag=null);
+  }
+  pie3d.renderer.setSize(wrap.clientWidth,380);
+  pie3d.scene=new THREE.Scene();
+  pie3d.camera=new THREE.PerspectiveCamera(42,wrap.clientWidth/380,0.1,100);
+  pie3d.camera.position.set(0,7.5,11); pie3d.camera.lookAt(0,0.6,0);
+  pie3d.scene.add(new THREE.AmbientLight(0xffffff,0.95));
+  let sun=new THREE.DirectionalLight(0xffffff,0.9); sun.position.set(5,10,6); pie3d.scene.add(sun);
+  let alas=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.6,0.25,64),new THREE.MeshStandardMaterial({color:0xe2e8f0,roughness:0.8}));
+  alas.position.y=-0.13; pie3d.scene.add(alas);
+  pie3d.group=new THREE.Group(); pie3d.scene.add(pie3d.group);
+  let mulai=0;
+  data.forEach(d=>{
+    let porsi=total?d.qty/total:0;
+    if(porsi<=0) return;
+    let sudut=porsi*Math.PI*2, tinggi=0.6+porsi*2.4;
+    let potong=new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2,3.2,tinggi,48,1,false,mulai+0.015,Math.max(0.01,sudut-0.03)),
+      new THREE.MeshStandardMaterial({color:new THREE.Color(d.color),roughness:0.45}));
+    potong.position.y=tinggi/2; pie3d.group.add(potong);
+    let tengah=mulai+sudut/2;
+    let cv=document.createElement('canvas'); cv.width=320; cv.height=110;
+    let g=cv.getContext('2d'); g.fillStyle='#0f2040'; g.textAlign='center';
+    g.font='900 40px Arial'; g.fillText(d.name,160,42);
+    g.font='800 36px Arial'; g.fillStyle=d.color; g.fillText(Math.round(porsi*100)+'%',160,88);
+    let lab=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+    lab.scale.set(2.2,0.76,1);
+    lab.position.set(Math.sin(tengah)*4.1,tinggi+0.7,Math.cos(tengah)*4.1);
+    pie3d.group.add(lab);
+    mulai+=sudut;
+  });
+  if(pie3d.anim) cancelAnimationFrame(pie3d.anim);
+  let putar=()=>{
+    if(!document.getElementById('pie3dWrap').offsetParent) return;
+    pie3d.group.rotation.y+=0.003;
+    pie3d.renderer.render(pie3d.scene,pie3d.camera);
+    pie3d.anim=requestAnimationFrame(putar);
+  };
+  putar();
 }
 function modelColor(m){
   let c={
@@ -1491,6 +1536,25 @@ if(j) return {bay:+j[1],tier:+j[3],pos:+j[4],jembatan:true};
   sp.scale.set(2.4,2.4,1);
   return sp;
 }
+ function warnaModelKotak(isiArr){
+  const WARNA={'QVC':0x7c3aed,'LOWES':0x2563eb,'AT HOME':0xea580c,"SAM'S":0x1e40af,'HSN':0xdc2626,'B/S':0xdb2777,"BJ'S":0xdb2777,'WALMART':0xfacc15,'UNKNOWN':0x9ca3af};
+  let total={};
+  (isiArr||[]).forEach(d=>{
+    let m=String(d.model||'UNKNOWN').toUpperCase().split(' - ')[0].trim()||'UNKNOWN';
+    total[m]=(total[m]||0)+Number(d.qty||0);
+  });
+  let menang=Object.keys(total).sort((a,b)=>total[b]-total[a])[0]||'UNKNOWN';
+  return WARNA[menang]!==undefined?WARNA[menang]:0x9ca3af;
+}
+ function daftarWarnaModel(isiArr){
+  const WARNA={'QVC':0x7c3aed,'LOWES':0x2563eb,'AT HOME':0xea580c,"SAM'S":0x1e40af,'HSN':0xdc2626,'B/S':0xdb2777,"BJ'S":0xdb2777,'WALMART':0xfacc15,'UNKNOWN':0x9ca3af};
+  let total={};
+  (isiArr||[]).forEach(d=>{
+    let m=String(d.model||'UNKNOWN').toUpperCase().split(' - ')[0].trim()||'UNKNOWN';
+    total[m]=(total[m]||0)+Number(d.qty||0);
+  });
+  return Object.keys(total).sort((a,b)=>total[b]-total[a]).map(m=>WARNA[m]!==undefined?WARNA[m]:0x9ca3af);
+}
 function gambarDenah(){
   if(typeof THREE==='undefined'){ document.getElementById('denahDetail').innerText='Library 3D gagal loading, cek internet.'; return; }
   let area=document.getElementById('denahArea').value;
@@ -1572,11 +1636,16 @@ function gambarDenah(){
     renderDenah();
     return;
   }
-let xBay=b=>b*1.05+Math.floor((b-1)/10)*1.8;
+let offsetX=0;
+let xBay=b=>b*1.05+Math.floor((b-1)/10)*1.8+offsetX;
  let items=[],maxBay=1;
   racks.forEach((rackName,ri)=>{
     let codes=[...new Set(rows.filter(r=>r.rack_name===rackName).map(r=>(r.code_rack||'').toUpperCase()))].sort();
-   let z=Math.floor(ri/2)*5.4+(ri%2)*1.15;
+       let hurufRack=rackName.replace(/rack/i,'').trim().charAt(0).toUpperCase();
+    let OFFSET={A:22,H:11,I:9,J:9,K:9,L:9,M:9,N:19,O:19,P:20};
+    let ob=OFFSET[hurufRack]||0;
+    offsetX=ob?ob*1.05+Math.floor(ob/10)*1.8:0;
+    let z=ri===0?0:Math.floor((ri+1)/2)*5.4+((ri+1)%2)*1.15;
     let rackMax=1;
     codes.forEach((code,i)=>{ let p=parseKode(code,i); maxBay=Math.max(maxBay,Math.ceil(p.bay)); rackMax=Math.max(rackMax,Math.ceil(p.bay));
 items.push({code:code,codes:[code],rack:rackName,x:(p.jembatan?(xBay(p.bay)+xBay(p.bay+1))/2:xBay(p.bay))+(p.pos===1?-0.26:0.26),y:p.tier*0.82,z:z+0.23});
@@ -1622,8 +1691,9 @@ let e=Math.min(s+9,rackMax);
       }
     }
   });
+  offsetX=0;
   let xMax=xBay(maxBay)+2, zMax=Math.ceil(racks.length/2)*5.4+1;
-  let floor=new THREE.Mesh(new THREE.PlaneGeometry(xMax+10,zMax+8),new THREE.MeshStandardMaterial({color:0xe8eef5}));
+ let floor=new THREE.Mesh(new THREE.PlaneGeometry(xMax+10,zMax+8),new THREE.MeshStandardMaterial({color:0xe8eef5}));
   floor.rotation.x=-Math.PI/2; floor.position.set(xMax/2,0,zMax/2-1); floor.receiveShadow=true; denah.scene.add(floor);
 for(let b=10;b<maxBay;b+=10){
  let strip=new THREE.Mesh(new THREE.PlaneGeometry(1.7,zMax+4),new THREE.MeshBasicMaterial({color:0xffffff}));
@@ -1641,9 +1711,17 @@ for(let b=10;b<maxBay;b+=10){
   items.forEach((it,i)=>{ dummy.position.set(it.x,it.y,it.z); dummy.updateMatrix(); denah.mesh.setMatrixAt(i,dummy.matrix);
                               denah.edge.setMatrixAt(i,dummy.matrix);
             let ada=!!isi[it.code]; if(ada) terisi++;
-    denah.mesh.setColorAt(i,new THREE.Color(ada?(/material|finish/i.test(area||'')?0xc98a4b:0x3b82c4):0xe2e8f0));
-    if(ada) denah.scene.add(stikerKode(it.code,it.x,it.y,it.z-0.415));
-                        });
+    let warnaList=ada?daftarWarnaModel(isi[it.code]):[];
+    denah.mesh.setColorAt(i,new THREE.Color(warnaList.length===1?warnaList[0]:0xffffff));
+    if(warnaList.length>1){
+      let n=warnaList.length, lebar=0.44/n;
+      warnaList.forEach((w,wi)=>{
+        let irisan=new THREE.Mesh(new THREE.BoxGeometry(lebar-0.012,0.605,0.825),new THREE.MeshBasicMaterial({map:teksturKotak(area),color:w}));
+        irisan.position.set(it.x-0.22+lebar*(wi+0.5),it.y,it.z);
+        denah.scene.add(irisan);
+      });
+    }
+    if(ada) denah.scene.add(stikerKode(it.code,it.x,it.y,it.z-0.415));                        });
   denah.scene.add(denah.mesh);
    denah.scene.add(denah.edge);
   denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
