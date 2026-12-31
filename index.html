@@ -1129,8 +1129,15 @@ function renderProgress(){
   ];
  let totModel=DATA.reduce((a,d)=>a+Number(d.qty||0),0)||1;
 let modelData=MODELS.map(m=>({name:m,color:modelColor(m)[0],qty:DATA.filter(d=>baseModel(d.model)===m).reduce((a,d)=>a+Number(d.qty||0),0)})).filter(d=>d.qty>0).sort((a,b)=>b.qty-a.qty);
-document.getElementById('modelCircles').innerHTML=modelData.map(d=>{let p=Math.round(d.qty/totModel*100);return `<div class="hd-card" style="padding:16px 10px;border:none;box-shadow:none" onclick="popCard(this)">${donutHD(p,96,d.color)}<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-weight:800;color:#0f2040"><span style="width:9px;height:9px;border-radius:50%;background:${d.color};display:inline-block"></span>${d.name}</div><div style="font-size:11px;color:#94a3b8">${d.qty.toLocaleString('id-ID')} pcs</div></div>`;}).join('');
-gambarPie3D(modelData);
+let grad='',acc=0;
+modelData.forEach(d=>{let p=d.qty/totModel*100;grad+=d.color+' '+acc+'% '+Math.max(acc,acc+p-0.4)+'%, #ffffff '+Math.max(acc,acc+p-0.4)+'% '+(acc+p)+'%,';acc+=p;});
+let mc=document.getElementById('modelCircles');
+mc.className='';mc.style.cssText='display:flex;align-items:center;justify-content:center;gap:44px;flex-wrap:wrap;margin-top:18px';
+mc.innerHTML='<div style="position:relative;width:330px;height:330px;border-radius:50%;background:conic-gradient('+grad.slice(0,-1)+');box-shadow:0 18px 40px rgba(15,32,64,.25),inset 0 0 0 6px #ffffff"><div style="position:absolute;inset:86px;background:#ffffff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 4px 14px rgba(15,32,64,.15)"><div style="font-size:26px;font-weight:900;color:#0f2040">'+totModel.toLocaleString('id-ID')+'</div><div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1px">TOTAL PCS</div></div></div>'
++'<div style="display:flex;flex-direction:column;gap:10px;min-width:230px">'
++modelData.map(d=>{let p=Math.round(d.qty/totModel*100);return '<div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 14px"><span style="width:16px;height:16px;border-radius:5px;background:'+d.color+';box-shadow:0 3px 8px '+d.color+'66;flex:none"></span><span style="font-weight:900;color:#0f2040;flex:1">'+d.name+'</span><span style="font-size:12px;color:#94a3b8">'+d.qty.toLocaleString('id-ID')+' pcs</span><span style="font-size:18px;font-weight:900;color:'+d.color+'">'+p+'%</span></div>';}).join('')
++'</div>';
+ gambarPie3D(modelData);
 }
  let pie3d={};
 function gambarPie3D(data){
