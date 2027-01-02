@@ -1111,7 +1111,6 @@ function renderProgress(){
   let pOut=totalDay?100-pIn:0;
   let pStok=cIn?Math.round(Math.max(0,cIn-cOut)/cIn*100):0;
   let labelTanggal=progressDateFilter==='today'?'Hari Ini':progressDateFilter==='all'?'Semua Tanggal':dateStr;
- let mains=[
 let judulEl=document.getElementById('progTitle');
 if(judulEl)judulEl.textContent=progressDateFilter==='all'?'Progres semua':'Progres hari ini';
 if(!document.getElementById('progCardStyle')){
