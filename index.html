@@ -1645,9 +1645,11 @@ function pilihModel(m){
   filterModelDenah=(filterModelDenah===m?null:m);
   (denah.meshes||[]).forEach(mesh=>{
     let models=mesh.userData.models;
-    let nyala=!filterModelDenah||models.includes(filterModelDenah)||(filterModelDenah==='CAMPUR'&&models.length>1);
-    mesh.material.color.set(nyala?0xffffff:0xb6bec9);
-    mesh.material.opacity=nyala?1:.35;
+    mesh.visible=!filterModelDenah||models.includes(filterModelDenah)||(filterModelDenah==='CAMPUR'&&models.length>1);
+  });
+  (denah.stiker||[]).forEach(st=>{
+    let models=st.userData.models||[];
+    st.visible=!filterModelDenah||models.includes(filterModelDenah)||(filterModelDenah==='CAMPUR'&&models.length>1);
   });
   gambarLegendModel(); renderDenah();
 }
@@ -1811,14 +1813,14 @@ for(let b=10;b<maxBay;b+=10){
     let k=it.models.join('|');
     (grup[k]=grup[k]||[]).push(it);
   });
-  denah.meshes=[]; let terisi=0;
+denah.meshes=[]; denah.stiker=[]; let terisi=0;
   let dummy=new THREE.Object3D();
   let palet=new THREE.InstancedMesh(new THREE.BoxGeometry(0.52,0.07,0.9),
     new THREE.MeshStandardMaterial({color:0xb07a45,roughness:.9}),items.length);
   items.forEach((it,i)=>{
     dummy.position.set(it.x,it.y-0.34,it.z); dummy.updateMatrix();
     palet.setMatrixAt(i,dummy.matrix);
-    if(isi[it.code]){ terisi++; denah.scene.add(stikerKode(it.code,it.x,it.y,it.z-0.415)); }
+if(isi[it.code]){ terisi++; let st=stikerKode(it.code,it.x,it.y,it.z-0.415); st.userData.models=it.models; denah.stiker.push(st); denah.scene.add(st); }
   });
   denah.scene.add(palet);
   Object.keys(grup).forEach(k=>{
