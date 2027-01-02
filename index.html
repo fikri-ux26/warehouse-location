@@ -326,15 +326,15 @@
   </div>
   <div class="card" id="progressCard" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px">
-      <h3 style="font-size:18px">Target Per Hari</h3>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+<h3 id="progTitle" style="font-size:18px">Progres hari ini</h3>
+     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button id="progBtnToday" class="hist-filter-btn active" onclick="setProgressDate('today')">Hari Ini</button>
         <input type="date" id="progDatePick" onchange="setProgressDate(this.value)" style="height:36px;padding:0 10px;border:1px solid #ddd;border-radius:8px;font-size:13px">
         <button id="progBtnAll" class="hist-filter-btn" onclick="setProgressDate('all')">Semua Tanggal</button>
       </div>
     </div>
-    <div id="mainCircles" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"></div>
-    <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
+<div id="mainCircles" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:center;padding:18px 6px 6px"></div>
+   <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
 <div style="display:flex;justify-content:space-between;align-items:center">
   <div>
     <h3 style="font-size:16px">Progress Per Model</h3>
@@ -344,8 +344,6 @@
 </div>
 <div id="modelCircles" class="infog-cats" style="margin-top:14px"></div>
 <div id="catCircles" style="display:none"></div>
-<div style="font-weight:900;color:#0f2040;margin:18px 0 8px">📊 Pie 3D Per Model</div>
-<div id="pie3dWrap" style="height:380px;background:linear-gradient(180deg,#eff6ff,#ffffff);border-radius:16px;overflow:hidden;cursor:grab"></div>
   </div>
   <div class="card" id="modelCard" style="display:none">
     <p style="font-size:13px;color:#666;margin:6px 0 16px">Klik salah satu Model untuk filter. Di dalamnya udah kepisah per KODE MODEL (SL# / MD# / SD#).</p>
@@ -1114,13 +1112,34 @@ function renderProgress(){
   let pStok=cIn?Math.round(Math.max(0,cIn-cOut)/cIn*100):0;
   let labelTanggal=progressDateFilter==='today'?'Hari Ini':progressDateFilter==='all'?'Semua Tanggal':dateStr;
  let mains=[
-    {pct:pIn,label:'Pemasukan',sub:`${labelTanggal}: ${cIn} transaksi`,badge:cIn+'x IN',badgeBg:'#e0f7ff',badgeColor:'#0891b2',color:'#00bcd4'},
-    {pct:pOut,label:'Pengeluaran',sub:`${labelTanggal}: ${cOut} transaksi`,badge:cOut+'x OUT',badgeBg:'#ffe4ec',badgeColor:'#db2777',color:'#ec4899'},
-    {pct:pStok,label:'Sisa Stok',sub:`${labelTanggal}: ${Math.max(0,cIn-cOut)} transaksi`,badge:'IN - OUT',badgeBg:'#dcfce7',badgeColor:'#16a34a',color:'#22c55e'},
-    {pct:100,label:'Total '+labelTanggal,sub:`${totalDay} transaksi total`,badge:totalDay+' transaksi',badgeBg:'#ffedd5',badgeColor:'#ea580c',color:'#f97316'}
-  ];
-  document.getElementById('mainCircles').innerHTML=mains.map(m=>`<div class="hd-card" onclick="popCard(this)" style="padding:20px 10px;border:none;box-shadow:none">${donutHD(m.pct,110,m.color)}<div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:12px">${m.label}</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">${m.sub}</div><div style="display:inline-block;margin-top:8px;padding:4px 10px;border-radius:99px;background:${m.badgeBg};color:${m.badgeColor};font-size:11px;font-weight:800">${m.badge}</div></div>`).join('');
-  let cats=[
+let judulEl=document.getElementById('progTitle');
+if(judulEl)judulEl.textContent=progressDateFilter==='all'?'Progres semua':'Progres hari ini';
+if(!document.getElementById('progCardStyle')){
+  let st=document.createElement('style');st.id='progCardStyle';
+  st.textContent='.prog-card{transition:all .25s;cursor:pointer;position:relative}.prog-card .prog-badge{display:none}.prog-card.selected{transform:scale(1.06);z-index:2}.prog-card.selected .prog-badge{display:block}';
+  document.head.appendChild(st);
+}
+window.pilihProg=function(el){
+  el.parentElement.querySelectorAll('.prog-card').forEach(c=>{c.classList.remove('selected');c.style.boxShadow='0 6px 20px rgba(15,32,64,.08)';c.style.borderColor='#e2e8f0';});
+  el.classList.add('selected');el.style.boxShadow='0 18px 40px '+el.dataset.warna+'55';el.style.borderColor=el.dataset.warna;
+};
+let kartu=[
+  {label:'PEMASUKAN',val:cIn,color:'#0ea5e9',icon:'⬇',rows:''},
+  {label:'PENGELUARAN',val:cOut,color:'#f97316',icon:'⬆',rows:''},
+  {label:progressDateFilter==='all'?'TOTAL SEMUA':'TOTAL HARI INI',val:totalDay,color:'#84cc16',icon:'▦',
+   rows:'<div style="text-align:left;font-size:14px;color:#334155;display:flex;flex-direction:column;gap:10px;margin-top:6px"><div><span style="color:#84cc16;font-weight:900">✓</span> Pemasukan '+cIn+'</div><div><span style="color:#84cc16;font-weight:900">✓</span> Pengeluaran '+cOut+'</div><div><span style="color:#84cc16;font-weight:900">✓</span> Transaksi '+totalDay+'</div></div>'}
+];
+document.getElementById('mainCircles').innerHTML=kartu.map((k,i)=>
+'<div class="prog-card'+(i===1?' selected':'')+'" data-warna="'+k.color+'" onclick="pilihProg(this)" style="background:#fff;border:2px solid '+(i===1?k.color:'#e2e8f0')+';border-radius:18px;overflow:hidden;box-shadow:'+(i===1?'0 18px 40px '+k.color+'55':'0 6px 20px rgba(15,32,64,.08)')+';min-height:400px;display:flex;flex-direction:column">'
++'<span class="prog-badge" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);background:'+k.color+';color:#fff;font-size:11px;font-weight:900;padding:4px 14px;border-radius:99px;z-index:3">Dipilih</span>'
++'<div style="background:'+k.color+';color:#fff;text-align:center;font-weight:900;letter-spacing:1px;padding:16px 8px;font-size:16px">'+k.label+'</div>'
++'<div style="text-align:center;padding:28px 18px 20px;flex:1;display:flex;flex-direction:column;align-items:center">'
++'<div style="font-size:58px;font-weight:900;color:'+k.color+';line-height:1">'+k.val+'</div>'
++'<div style="font-size:13px;color:#94a3b8;margin:8px 0 22px">transaksi '+labelTanggal+'</div>'
++(k.rows||'<div style="width:96px;height:96px;border-radius:50%;background:'+k.color+'1a;color:'+k.color+';display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900">'+k.icon+'</div>')
++'<button style="margin-top:auto;width:100%;padding:13px;border-radius:12px;border:2px solid '+k.color+';background:'+(i===1?k.color:'#fff')+';color:'+(i===1?'#fff':k.color)+';font-weight:900;cursor:pointer">Lihat Detail</button>'
++'</div></div>').join('');
+ let cats=[
     {name:'Injection',color:'#00bcd4'},
     {name:'Material',color:'#ec4899'},
     {name:'Finish Good',color:'#22c55e'},
@@ -1129,15 +1148,33 @@ function renderProgress(){
   ];
  let totModel=DATA.reduce((a,d)=>a+Number(d.qty||0),0)||1;
 let modelData=MODELS.map(m=>({name:m,color:modelColor(m)[0],qty:DATA.filter(d=>baseModel(d.model)===m).reduce((a,d)=>a+Number(d.qty||0),0)})).filter(d=>d.qty>0).sort((a,b)=>b.qty-a.qty);
-let grad='',acc=0;
-modelData.forEach(d=>{let p=d.qty/totModel*100;grad+=d.color+' '+acc+'% '+Math.max(acc,acc+p-0.4)+'%, #ffffff '+Math.max(acc,acc+p-0.4)+'% '+(acc+p)+'%,';acc+=p;});
-let mc=document.getElementById('modelCircles');
-mc.className='';mc.style.cssText='display:flex;align-items:center;justify-content:center;gap:44px;flex-wrap:wrap;margin-top:18px';
-mc.innerHTML='<div style="position:relative;width:330px;height:330px;border-radius:50%;background:conic-gradient('+grad.slice(0,-1)+');box-shadow:0 18px 40px rgba(15,32,64,.25),inset 0 0 0 6px #ffffff"><div style="position:absolute;inset:86px;background:#ffffff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 4px 14px rgba(15,32,64,.15)"><div style="font-size:26px;font-weight:900;color:#0f2040">'+totModel.toLocaleString('id-ID')+'</div><div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1px">TOTAL PCS</div></div></div>'
-+'<div style="display:flex;flex-direction:column;gap:10px;min-width:230px">'
-+modelData.map(d=>{let p=Math.round(d.qty/totModel*100);return '<div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 14px"><span style="width:16px;height:16px;border-radius:5px;background:'+d.color+';box-shadow:0 3px 8px '+d.color+'66;flex:none"></span><span style="font-weight:900;color:#0f2040;flex:1">'+d.name+'</span><span style="font-size:12px;color:#94a3b8">'+d.qty.toLocaleString('id-ID')+' pcs</span><span style="font-size:18px;font-weight:900;color:'+d.color+'">'+p+'%</span></div>';}).join('')
+let warnaModel={"UNKNOWN":"#0ea5e9","SAM'S":"#f97316","LOWES":"#84cc16","QVC":"#ec4899","BJ'S":"#172554","HSN":"#9333ea","WALMART":"#2563eb","AT HOME":"#f59e0b"};
+modelData.forEach(d=>d.color=warnaModel[d.name]||d.color);
+let bobot=modelData.map(d=>Math.max(d.qty/totModel*100,4)),totBobot=bobot.reduce((a,b)=>a+b,0),maksP=Math.max(...modelData.map(d=>d.qty/totModel*100));
+let cx=480,cy=285,sudut=-Math.PI/2,svg='',labelSvg='';
+modelData.forEach((d,i)=>{
+  let p=d.qty/totModel*100,lebar=bobot[i]/totBobot*Math.PI*2,gap=0.035;
+  let a1=sudut+gap,a2=sudut+lebar-gap,mid=(a1+a2)/2;
+  let r=105+(p/maksP)*150,rIn=44;
+  let P=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+  let [x1,y1]=P(r,a1),[x2,y2]=P(r,a2),[x3,y3]=P(rIn,a2),[x4,y4]=P(rIn,a1);
+  let besar=(a2-a1)>Math.PI?1:0;
+  svg+='<path d="M'+x1+','+y1+' A'+r+','+r+' 0 '+besar+' 1 '+x2+','+y2+' L'+x3+','+y3+' A'+rIn+','+rIn+' 0 '+besar+' 0 '+x4+','+y4+' Z" fill="#ffffff" stroke="'+d.color+'" stroke-width="11" stroke-linejoin="round"/>';
+  let [tx,ty]=P(r*0.66,mid),fs=p>=15?46:(p>=5?30:19);
+  svg+='<text x="'+tx+'" y="'+ty+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="'+d.color+'">'+Math.round(p)+'%</text>';
+  if(p>=10)svg+='<text x="'+tx+'" y="'+(ty+24)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#0f2040">'+d.name+'</text>';
+  let [px,py]=P(r+16,mid),kanan=Math.cos(mid)>=0;
+  let lx=kanan?800:160,ly=Math.max(45,Math.min(525,py)),ex=kanan?lx-28:lx+28;
+  labelSvg+='<polyline points="'+lx+','+ly+' '+ex+','+ly+' '+px+','+py+'" fill="none" stroke="'+d.color+'" stroke-width="2.5"/><circle cx="'+px+'" cy="'+py+'" r="4.5" fill="'+d.color+'"/>';
+  labelSvg+='<rect x="'+(kanan?lx:lx-118)+'" y="'+(ly-24)+'" width="42" height="42" rx="10" fill="'+d.color+'"/><text x="'+(kanan?lx+21:lx-97)+'" y="'+(ly+5)+'" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">0'+(i+1)+'</text>';
+  labelSvg+='<text x="'+(kanan?lx+52:lx-68)+'" y="'+(ly-2)+'" font-size="19" font-weight="900" fill="#0f2040">'+d.name+'</text><text x="'+(kanan?lx+52:lx-68)+'" y="'+(ly+20)+'" font-size="14" fill="#64748b">'+d.qty.toLocaleString('id-ID')+' pcs</text>';
+  sudut+=lebar;
+});
+let mc=document.getElementById('modelCircles');mc.className='';mc.style.cssText='margin-top:10px';
+mc.innerHTML='<svg viewBox="0 0 960 570" style="width:100%;height:auto;display:block">'+svg+labelSvg+'<circle cx="'+cx+'" cy="'+cy+'" r="38" fill="#fff" stroke="#e2e8f0" stroke-width="8"/><text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#0f2040">'+totModel.toLocaleString('id-ID')+'</text><text x="'+cx+'" y="'+(cy+19)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#94a3b8">TOTAL PCS</text></svg>'
++'<div style="display:flex;justify-content:center;gap:26px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding:14px 6px 4px">'
++modelData.map(d=>'<span style="display:flex;align-items:center;gap:8px;font-weight:900;color:#0f2040;font-size:14px"><span style="width:20px;height:20px;border-radius:6px;background:'+d.color+';display:inline-block"></span>'+d.name+'</span>').join('')
 +'</div>';
- gambarPie3D(modelData);
 }
  let pie3d={};
 function gambarPie3D(data){
