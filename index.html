@@ -1176,7 +1176,7 @@ window._labelY[sisi].push(ly);
   sudut+=lebar;
 });
 let mc=document.getElementById('modelCircles');mc.className='';mc.style.cssText='margin-top:10px';
-mc.innerHTML='<svg viewBox="0 0 960 570" style="width:min(680px,100%);height:auto;display:block;margin:0 auto" ganti style="width:min(800px,100%);height:auto;display:block;margin:0 auto">'+svg+labelSvg+'<circle cx="'+cx+'" cy="'+cy+'" r="38" fill="#fff" stroke="#e2e8f0" stroke-width="8"/><text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#0f2040">'+totModel.toLocaleString('id-ID')+'</text><text x="'+cx+'" y="'+(cy+19)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#94a3b8">TOTAL PCS</text></svg>'
+mc.innerHTML='<svg viewBox="0 0 960 570" style="width:min(680px,100%);height:auto;display:block;margin:0 auto">'+svg+labelSvg+'<circle cx="'+cx+'" cy="'+cy+'" r="38" fill="#fff" stroke="#e2e8f0" stroke-width="8"/><text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#0f2040">'+totModel.toLocaleString('id-ID')+'</text><text x="'+cx+'" y="'+(cy+19)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#94a3b8">TOTAL PCS</text></svg>'
 +'<div style="display:flex;justify-content:center;gap:26px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding:14px 6px 4px">'
 +modelData.map(d=>'<span style="display:flex;align-items:center;gap:8px;font-weight:900;color:#0f2040;font-size:14px"><span style="width:20px;height:20px;border-radius:6px;background:'+d.color+';display:inline-block"></span>'+d.name+'</span>').join('')
 +'</div>';
@@ -1615,12 +1615,13 @@ if(j) return {bay:+j[1],tier:+j[3],pos:+j[4],jembatan:true};
   return Object.keys(total).sort((a,b)=>total[b]-total[a]).map(m=>WARNA[m]!==undefined?WARNA[m]:0x9ca3af);
 }
  const MODEL_WARNA={'KOSONG':'#facc15','QVC':'#f97316','AT HOME':'#ef4444','HSN':'#d946ef','WALMART':'#9333ea','LOWES':'#4f46e5','SAM\'S':'#2563eb','BJ\'S':'#06b6d4','UNKNOWN':'#14b8a6','CAMPUR':'#84cc16'};
-let filterModel=null;
+let filterModelDenah=null;
 function modelDari(d){
-  let teks=Object.values(d).join(' ').toUpperCase();
-  return Object.keys(MODEL_WARNA).find(m=>m!=='KOSONG'&&m!=='CAMPUR'&&teks.includes(m))||'UNKNOWN';
+  let m=String(d.model||'UNKNOWN').toUpperCase().split(' - ')[0].trim();
+  if(m==='B/S') m="BJ'S";
+  return MODEL_WARNA[m]?m:'UNKNOWN';
 }
-function teksturModel(models){
+ function teksturModel(models){
   let c=document.createElement('canvas'); c.width=256; c.height=256;
   let g=c.getContext('2d'), w=256/models.length;
   models.forEach((m,i)=>{ g.fillStyle=MODEL_WARNA[m]; g.fillRect(i*w,0,w,256); });
@@ -1635,22 +1636,22 @@ function gambarLegendModel(){
   el.innerHTML='<div style="font-weight:900;color:#0f2040;text-align:center;margin-bottom:8px">Warna Model</div>'+
   '<div style="display:flex;justify-content:center">'+
   Object.keys(MODEL_WARNA).map(m=>
-    '<button onclick="pilihModel(\''+m.replace(/'/g,"\\'")+'\')" style="border:none;cursor:pointer;padding:0;background:none;opacity:'+(!filterModel||filterModel===m?1:.35)+'">'+
-    '<div style="width:64px;height:64px;background:'+MODEL_WARNA[m]+';display:flex;align-items:center;justify-content:center;font-size:24px;'+(filterModel===m?'outline:3px solid #0f2040;outline-offset:-3px;transform:translateY(-5px)':'')+'">📦</div>'+
+    '<button onclick="pilihModel(\''+m.replace(/'/g,"\\'")+'\')" style="border:none;cursor:pointer;padding:0;background:none;opacity:'+(!filterModelDenah||filterModelDenah===m?1:.35)+'">'+
+    '<div style="width:64px;height:64px;background:'+MODEL_WARNA[m]+';display:flex;align-items:center;justify-content:center;font-size:24px;'+(filterModelDenah===m?'outline:3px solid #0f2040;outline-offset:-3px;transform:translateY(-5px)':'')+'">📦</div>'+
     '<div style="font-size:10px;font-weight:800;color:#0f2040;padding-top:5px">'+m+'</div></button>'
   ).join('')+'</div>';
 }
 function pilihModel(m){
-  filterModel=(filterModel===m?null:m);
+  filterModelDenah=(filterModelDenah===m?null:m);
   (denah.meshes||[]).forEach(mesh=>{
     let models=mesh.userData.models;
-    let nyala=!filterModel||models.includes(filterModel)||(filterModel==='CAMPUR'&&models.length>1);
+    let nyala=!filterModelDenah||models.includes(filterModelDenah)||(filterModelDenah==='CAMPUR'&&models.length>1);
     mesh.material.color.set(nyala?0xffffff:0xb6bec9);
     mesh.material.opacity=nyala?1:.35;
   });
   gambarLegendModel(); renderDenah();
 }
-function gambarDenah(){
+ function gambarDenah(){
   if(typeof THREE==='undefined'){ document.getElementById('denahDetail').innerText='Library 3D gagal loading, cek internet.'; return; }
   let area=document.getElementById('denahArea').value;
   let rackPilih=document.getElementById('denahRack').value;
@@ -1689,6 +1690,7 @@ function gambarDenah(){
       label.rotation.y=0; label.scale.set(5,5,1); denah.scene.add(label);
     }
    denah.scene.add(denah.mesh);
+   denah.mesh.userData={models:[],items:denah.codes}; denah.meshes=[denah.mesh];
     denah.target=new THREE.Vector3(17,1.6,0);
     denah.theta=-0.55; denah.phi=1.15; denah.radius=34;
    document.getElementById('denahInfo').innerText='9 Container';
@@ -1722,6 +1724,7 @@ function gambarDenah(){
     denah.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(16,5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0.04,color:0x2563eb}),1);
     dummy.position.set(8,2.5,0); dummy.updateMatrix(); denah.mesh.setMatrixAt(0,dummy.matrix);
     denah.scene.add(denah.mesh);
+    denah.mesh.userData={models:[],items:denah.codes}; denah.meshes=[denah.mesh];
     denah.target=new THREE.Vector3(8,2,0);
     denah.theta=-0.55; denah.phi=1.1; denah.radius=26;
     document.getElementById('denahInfo').innerText='1 Ruangan '+kodeRuang;
@@ -1827,7 +1830,7 @@ for(let b=10;b<maxBay;b+=10){
     denah.meshes.push(mesh); denah.scene.add(mesh);
   });
   denah.mesh=denah.meshes[0];
-  gambarLegendModel(); if(filterModel) pilihModel(filterModel),pilihModel(filterModel);
+  gambarLegendModel(); if(filterModelDenah) pilihModel(filterModelDenah),pilihModel(filterModelDenah);
  denah.target=new THREE.Vector3(xMax/2,1.2,zMax/2-1);
   denah.theta=0.65; denah.phi=0.98;
   denah.radius=Math.max(20,Math.max(xMax,zMax)*0.92);
